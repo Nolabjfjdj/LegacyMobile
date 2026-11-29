@@ -1,15 +1,15 @@
 #include "stdafx.h"	
 #include "Random.h"
-#if defined(IOS_PORT)
+#if defined(IOS_PORT) || defined(ANDROID_PORT)
 #include <chrono>
 #endif
-#if !defined(IOS_PORT)
+#if !defined(IOS_PORT) && !defined(ANDROID_PORT)
 #include "System.h"
 #endif
 
 Random::Random()
 {
-#if defined(IOS_PORT)
+#if defined(IOS_PORT) || defined(ANDROID_PORT)
     const auto ticks = std::chrono::steady_clock::now().time_since_epoch().count();
     setSeed(static_cast<__int64>(ticks) + 8682522807148012LL);
 #else
