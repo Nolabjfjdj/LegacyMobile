@@ -1,15 +1,7 @@
-name: Build unsigned iOS IPA
+name: Legacy iOS build (manual)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "ios/**"
-      - "Minecraft.Client/**"
-      - "Minecraft.World/**"
-      - ".github/workflows/ios-build.yml"
 
 permissions:
   contents: read
