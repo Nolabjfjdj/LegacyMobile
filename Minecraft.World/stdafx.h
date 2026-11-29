@@ -1,4 +1,6 @@
-#if defined(IOS_PORT)
+#if defined(ANDROID_PORT)
+#include "../android/platform/AndroidWorldPreamble.h"
+#elif defined(IOS_PORT)
 #include "../ios/platform/IOSWorldPreamble.h"
 #else
 // stdafx.h : include file for standard system include files,
