@@ -798,11 +798,17 @@ void LevelChunk::recalcHeight(int x, int yStart, int z)
 
 //    int p = x << level->depthBitsPlusFour | z << level->depthBits;		// 4J - removed
 	
-	CompressedTileStorage *blocks = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-	while (y > 0 && Tile::lightBlock[blocks->get(x,(y-1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z) & 0xff] == 0)		// 4J - blocks->get() was blocks[p + y - 1]
+	CompressedTileStorage *blocks = ChunkSectionStorage::blocks(
+		lowerBlocks, upperBlocks, y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	while (y > 0 && Tile::lightBlock[blocks->get(
+		x, ChunkSectionStorage::localY(y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z
+	) & 0xff] == 0)
 	{
         y--;
-		blocks = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
+		blocks = ChunkSectionStorage::blocks(
+			lowerBlocks, upperBlocks, y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+		);
 	}
     if (y == yOld) return;
 
@@ -830,36 +836,36 @@ void LevelChunk::recalcHeight(int x, int yStart, int z)
 	{
 		if (y < yOld)
 		{
-			SparseLightStorage *skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
+			SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 			for (int yy = y; yy < yOld; yy++)
 			{
-				skyLight = yy >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
-				skyLight->set(x, (yy % Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z, 15);
+				skyLight = yChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+				skyLight->set(x, (ChunkSectionStorage::localY(yy, Level::COMPRESSED_CHUNK_SECTION_HEIGHT)), z, 15);
 			}
 		} else
 		{
 			// 4J - lighting change brought forward from 1.8.2
 	//        level->updateLight(LightLayer::Sky, xOffs, yOld, zOffs, xOffs, y, zOffs);
-			SparseLightStorage *skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
+			SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 			for (int yy = yOld; yy < y; yy++)
 			{
-				skyLight = yy >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
-				skyLight->set(x, (yy % Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z, 0);
+				skyLight = yChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+				skyLight->set(x, (ChunkSectionStorage::localY(yy, Level::COMPRESSED_CHUNK_SECTION_HEIGHT)), z, 0);
 			}
 		}
 
 		int br = 15;
 		
-		SparseLightStorage *skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
+		SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 		while (y > 0 && br > 0)
 		{
 			y--;
-			skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
+			skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 			int block = Tile::lightBlock[getTile(x, y, z)];
 			if (block == 0) block = 1;
 			br -= block;
 			if (br < 0) br = 0;
-			skyLight->set(x, (y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z, br);
+			skyLight->set(x, (ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT)), z, br);
 			// level.updateLightIfOtherThan(LightLayer.Sky, xOffs, y, zOffs,
 	// -1);
 		}
