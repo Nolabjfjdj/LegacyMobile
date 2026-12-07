@@ -39,6 +39,7 @@ void LegacyMatrixAdapter::MatrixTranslate(float x, float y, float z) {
 void LegacyMatrixAdapter::MatrixRotate(float angleRadians, float x, float y, float z) {
     stacks_.rotate(angleRadians, x, y, z);
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixScale(float x, float y, float z) {
