@@ -2,8 +2,7 @@
 #include "Vec3.h"
 #include "Random.h"
 #include "AABB.h"
-#include "../renderer/LegacyVertexDecoder.h"
-#include "../renderer/QuadTriangulation.h"
+#include "../renderer/LegacyVertexBatch.h"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -19,29 +18,25 @@
     }
 
     const std::size_t vertexCount = legacyData.length / 32;
-    std::vector<ios_renderer::LegacyVertex> decoded;
-    if (!ios_renderer::decodeLegacyStandardVertices(
-            legacyData.bytes, vertexCount, decoded)) {
+    ios_renderer::PreparedVertexBatch batch;
+    const ios_renderer::LegacyPrimitive primitive = quadList
+        ? ios_renderer::LegacyPrimitive::QuadList
+        : ios_renderer::LegacyPrimitive::TriangleList;
+
+    if (!ios_renderer::prepareLegacyVertexBatch(
+            legacyData.bytes, vertexCount, primitive, batch)) {
         return nil;
     }
 
-    if (quadList) {
-        std::vector<ios_renderer::LegacyVertex> triangles;
-        if (!ios_renderer::expandQuadListToTriangles(decoded, triangles)) {
-            return nil;
-        }
-        decoded.swap(triangles);
-    }
-
-    if (decoded.size() >
+    if (batch.vertices.size() >
         std::numeric_limits<std::size_t>::max() /
             sizeof(ios_renderer::LegacyVertex)) {
         return nil;
     }
 
     const std::size_t outputLength =
-        decoded.size() * sizeof(ios_renderer::LegacyVertex);
-    return [NSData dataWithBytes:decoded.data() length:outputLength];
+        batch.vertices.size() * sizeof(ios_renderer::LegacyVertex);
+    return [NSData dataWithBytes:batch.vertices.data() length:outputLength];
 }
 
 + (NSString *)runCoreSmokeTest {
