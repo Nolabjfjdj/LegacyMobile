@@ -20,6 +20,10 @@
 // #endif
 // #endif
 
+#if defined(IOS_PORT)
+#error "IOS_PORT client platform adapters are not implemented; refusing to use the Orbis fallback."
+#endif
+
 #ifdef __PS3__
 
 #include "Ps3Types.h"
