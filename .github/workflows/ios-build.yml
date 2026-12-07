@@ -263,6 +263,19 @@ jobs:
       - name: Run chunk heightmap portability tests
         run: ./build/ios/chunk-heightmap-portability-tests
 
+      - name: Compile chunk section storage portability tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -pedantic -DIOS_PORT \
+            -IMinecraft.World -IMinecraft.World/x64headers -ffunction-sections -fdata-sections \
+            Minecraft.World/CompressedTileStorage.cpp \
+            Minecraft.World/SparseDataStorage.cpp \
+            ios/platform/tests/ChunkSectionStoragePortabilityTests.cpp \
+            -Wl,--gc-sections -o build/ios/chunk-section-storage-portability-tests
+
+      - name: Run chunk section storage portability tests
+        run: ./build/ios/chunk-section-storage-portability-tests
+
       - name: Compile sparse chunk storage portability tests
         run: |
           set -euo pipefail
