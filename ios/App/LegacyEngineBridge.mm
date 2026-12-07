@@ -138,8 +138,19 @@ static LegacyRenderBatchHandler gLegacyRenderBatchHandler;
         prepared.length == 6 * sizeof(ios_renderer::LegacyVertex) &&
         preparedPrimitive == LegacyPrimitiveTypeTriangleList;
 
+    __block BOOL submissionCallbackInvoked = NO;
+    [self setRenderBatchHandler:^BOOL(NSData *legacyData, LegacyPrimitiveType submittedPrimitive) {
+        submissionCallbackInvoked =
+            legacyData.length == sizeof(rawVertices) &&
+            submittedPrimitive == LegacyPrimitiveTypeQuadList;
+        return submissionCallbackInvoked;
+    }];
+    const bool submissionValid = LegacyMobileSubmitRenderBatch(
+        rawVertices, 4, LegacyPrimitiveTypeQuadList, 0);
+    [self setRenderBatchHandler:nil];
+
     if (valid && randomValid && collisionValid && synchronizationValid &&
-        geometryValid) {
+        geometryValid && submissionValid && submissionCallbackInvoked) {
         return [NSString stringWithFormat:
             @"Legacy C++ core linked · Vec3 + Random + AABB + vertex preparation passed · length %.1f",
             length];
