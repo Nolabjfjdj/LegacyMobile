@@ -1009,7 +1009,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 		PIXEndNamedEvent();
 	}
 	PIXEndNamedEvent();
-	data->set(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z, _data);
+	data->set(x, ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z, _data);
     if (_tile != 0)
 	{
 		if (!level->isClientSide)
@@ -1026,7 +1026,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 			{
 				if(!Tile::tiles[_tile]->mayPlace(level, xOffs, y, zOffs ))
 				{
-					blocks->set(x,y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z,0);
+					blocks->set(x, ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z, 0);
 //					blocks[x << level->depthBitsPlusFour | z << level->depthBits | y] = 0;
 				}
 			}
@@ -1145,12 +1145,12 @@ void LevelChunk::getNeighbourBrightnesses(int *brightnesses, LightLayer::variety
 	
 	if( layer == LightLayer::Sky ) light = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 	else light = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
-	if(light) brightnesses[2] = light->get(x, (y - 1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
+	if(light) brightnesses[2] = light->get(x, ChunkSectionStorage::localY(y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z);
 
 	
 	if( layer == LightLayer::Sky ) light = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y + 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 	else light = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y + 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
-	if(light) brightnesses[3] = light->get(x, (y + 1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
+	if(light) brightnesses[3] = light->get(x, ChunkSectionStorage::localY(y + 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z);
 }
 
 void LevelChunk::setBrightness(LightLayer::variety layer, int x, int y, int z, int brightness)
