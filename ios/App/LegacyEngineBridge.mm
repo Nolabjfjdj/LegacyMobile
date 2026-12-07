@@ -20,12 +20,19 @@ static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::LineList) == Legac
 static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::LineStrip) == LegacyPrimitiveTypeLineStrip, "Primitive ABI mismatch");
 
 static LegacyRenderBatchHandler gLegacyRenderBatchHandler;
+static LegacyMatrixHandler gLegacyMatrixHandler;
 
 @implementation LegacyEngineBridge
 
 + (void)setRenderBatchHandler:(nullable LegacyRenderBatchHandler)handler {
     @synchronized(self) {
         gLegacyRenderBatchHandler = [handler copy];
+    }
+}
+
++ (void)setMatrixHandler:(nullable LegacyMatrixHandler)handler {
+    @synchronized(self) {
+        gLegacyMatrixHandler = [handler copy];
     }
 }
 
@@ -212,4 +219,19 @@ extern "C" bool LegacyMobileSubmitRenderBatch(
     const std::size_t byteCount = vertexCount * 32;
     NSData *legacyData = [NSData dataWithBytes:vertices length:byteCount];
     return handler(legacyData, (LegacyPrimitiveType)primitiveType);
+}
+
+
+extern "C" void LegacyMobileSubmitMatrices(const float* modelView, const float* projection) {
+    if (modelView == nullptr || projection == nullptr) return;
+
+    LegacyMatrixHandler handler = nil;
+    @synchronized([LegacyEngineBridge class]) {
+        handler = [gLegacyMatrixHandler copy];
+    }
+    if (handler == nil) return;
+
+    NSData *modelViewData = [NSData dataWithBytes:modelView length:16 * sizeof(float)];
+    NSData *projectionData = [NSData dataWithBytes:projection length:16 * sizeof(float)];
+    handler(modelViewData, projectionData);
 }
