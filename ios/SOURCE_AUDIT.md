@@ -13,14 +13,15 @@ This is a source-level inventory, not a successful build report. The repository 
 - `Minecraft.Client/Input.cpp` implements gameplay input updates using `Minecraft`, `LocalPlayer`, game mode, and world state. It may be reusable behind a new touch-input adapter, but its platform-facing callers and event source still need tracing.
 - `Minecraft.Client/glWrapper.cpp` forwards legacy-style graphics calls to `RenderManager`; it is a compatibility wrapper, not a standalone renderer. Reusing it alone will not provide Metal rendering.
 - An earlier GitHub file-content request returned an empty/unsupported response for `Minecraft.Client/Minecraft.Client.vcxproj`, but the CI parser successfully read it and counted 668 sources and 911 headers. The project file is not empty; its platform configurations and source list still need analysis for iOS.
-- No `.xcodeproj` or `.xcworkspace` has been added yet. Therefore, an IPA build cannot succeed today; the workflow reports this explicitly instead of packaging a fake app.
+- `ios/project.yml` is the committed XcodeGen specification. CI generates `ios/LegacyMobile.xcodeproj` and can archive/package the current app target. That target is still a host/demo target: it links only a small subset of portable `Minecraft.World` sources and does not compile `Minecraft.Client/Minecraft.cpp` or the actual game runtime. The generated IPA is therefore not evidence of a playable Minecraft port.
+- The renderer API audit found 92 declared `C4JRender` methods and no visible `C4JRender::...` definitions in the scanned C++ source files. The repository includes prebuilt renderer libraries for existing platforms, but no source implementation that can be reused as an iOS backend. A Metal backend must be implemented rather than linked from those platform binaries.
 
 ## Porting implications
 
 1. Do not try to compile all 715 world translation units as one first step. Trace the app entry point and dependency chain from the desktop startup path into the game loop, world creation, and renderer.
 2. Separate portable game/world logic from filesystem, threading, audio, input, and console-save code.
 3. Do not assume the Windows renderer can be reused on iOS. A real iOS rendering backend and a shared boundary from game rendering calls are required.
-4. Add an Xcode app target only after a minimal source set and its required dependencies have been identified.
+4. The XcodeGen app target already exists as a generated host target. Do not treat it as an integrated game target. Expand it to real engine sources only after a minimal source set and its required dependencies have been identified.
 5. Keep the unsigned IPA workflow, but treat its artifact as a packaging/build result, not proof that the game is playable. An unsigned IPA is not ready for ordinary installation on an iPhone without a signing/sideloading path.
 
 ## Repeatable audit
@@ -29,4 +30,4 @@ Run `python3 ios/tools/audit_sources.py` from the repository root. The script pa
 
 ## Next source-level milestone
 
-Trace the client startup path into the game loop, world creation, and rendering, then map every dependency reached by that path. The current CI inventory confirms 668 client sources and 715 world sources, but neither project defines an iOS target. Use that dependency map to select a small, real C++ source set for the first Xcode target. The IPA job is expected to stop at Xcode-project discovery until an actual iOS project and shared scheme are committed; the separate source-audit job can still succeed and provide the inventory artifact.
+Trace the client startup path into the game loop, world creation, and rendering, then map every dependency reached by that path. The current CI inventory confirms 668 client sources and 715 world sources, but neither project defines an iOS target. Use that dependency map to select a small, real C++ source set for the first Xcode target. The current IPA job can package the host target, but that artifact is only a build of the demo shell. The next actual engine milestone is a platform-neutral `C4JRender` contract and a Metal implementation, followed by the client startup dependency chain.
