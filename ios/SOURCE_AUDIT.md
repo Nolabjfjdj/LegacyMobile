@@ -54,3 +54,11 @@ Trace the client startup path into the game loop, world creation, and rendering,
 - The Swift Metal renderer registers that handler during configure(_:) ; the handler routes batches into the existing decode/Metal-buffer path. The app smoke test exercises the C boundary and validates the callback arguments.
 - Minecraft.Client/Tesselator.cpp now contains an IOS_PORT-conditional path that forwards standard, non-compact, non-projected batches through the boundary. Its triangle-mode special case is sent as a triangle list.
 - The engine-side call is not yet compiled or run. The client precompiled header still has an intentional IOS_PORT error guard, and Tesselator.cpp is not included in the Xcode target. This does not yet mean the actual Minecraft runtime submits frames to Metal.
+
+
+## OpenGL primitive mapping correction
+
+- Tesselator::begin/end receives legacy OpenGL primitive constants, not the renderer's compact 0..5 primitive enum. Directly casting the GL value would misclassify triangles and reject quads.
+- Added LegacyGLPrimitive to map the standard GL_LINES, GL_LINE_STRIP, GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_TRIANGLE_FAN, and GL_QUADS numeric constants to the internal LegacyPrimitive enum. Unsupported modes are rejected.
+- Tesselator's IOS_PORT path now uses this mapping before calling LegacyMobileSubmitRenderBatch. This corrects the earlier direct-cast assumption.
+- CI compiles and runs focused tests for every supported mapping and unsupported values.
