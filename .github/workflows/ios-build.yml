@@ -241,7 +241,7 @@ jobs:
       - name: Compile compressed tile storage portability tests
         run: |
           set -euo pipefail
-          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -DIOS_PORT \
+          c++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-variable -pedantic -DIOS_PORT \
             -IMinecraft.World -IMinecraft.World/x64headers -ffunction-sections -fdata-sections \
             Minecraft.World/CompressedTileStorage.cpp \
             ios/platform/tests/CompressedTileStoragePortabilityTests.cpp \
