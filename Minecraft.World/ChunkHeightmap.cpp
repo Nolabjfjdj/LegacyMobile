@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ChunkHeightmap.h"
 #include "CompressedTileStorage.h"
+#include "ChunkSectionStorage.h"
 
 namespace ChunkHeightmap {
 int recalculate(
@@ -28,9 +29,10 @@ int recalculate(
             int y = maxBuildHeight - 1;
             while (y > 0) {
                 const int blockY = y - 1;
-                CompressedTileStorage *blocks =
-                    blockY >= sectionHeight ? upperBlocks : lowerBlocks;
-                const int localY = blockY % sectionHeight;
+                CompressedTileStorage *blocks = ChunkSectionStorage::blocks(
+                    lowerBlocks, upperBlocks, blockY, sectionHeight
+                );
+                const int localY = ChunkSectionStorage::localY(blockY, sectionHeight);
                 const int tile = blocks->get(x, localY, z) & 0xff;
                 if (lightBlock[tile] != 0) {
                     break;
