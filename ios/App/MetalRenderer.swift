@@ -20,14 +20,18 @@ private struct LegacyVertexGPU {
 final class MetalRenderer: NSObject, MTKViewDelegate {
     private static let legacyVertexStride = 48
 
+    private struct SubmittedBatch {
+        let buffer: MTLBuffer
+        let primitive: MTLPrimitiveType
+        let vertexCount: Int
+    }
+
     private var device: MTLDevice?
     private var commandQueue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
     private var vertexBuffer: MTLBuffer?
     private let submissionLock = NSLock()
-    private var submittedBuffer: MTLBuffer?
-    private var submittedPrimitive: MTLPrimitiveType = .triangle
-    private var submittedVertexCount = 0
+    private var submittedBatches: [SubmittedBatch] = []
 
     func configure(_ view: MTKView) {
         guard let device = view.device,
@@ -116,17 +120,18 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
 
         submissionLock.lock()
-        submittedBuffer = buffer
-        submittedPrimitive = metalPrimitive
-        submittedVertexCount = length / Self.legacyVertexStride
+        submittedBatches.append(SubmittedBatch(
+            buffer: buffer,
+            primitive: metalPrimitive,
+            vertexCount: length / Self.legacyVertexStride
+        ))
         submissionLock.unlock()
         return true
     }
 
     func clearSubmittedLegacyVertices() {
         submissionLock.lock()
-        submittedBuffer = nil
-        submittedVertexCount = 0
+        submittedBatches.removeAll(keepingCapacity: true)
         submissionLock.unlock()
     }
 
@@ -143,18 +148,18 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
 
         encoder.setRenderPipelineState(pipeline)
         submissionLock.lock()
-        let currentBuffer = submittedBuffer
-        let currentPrimitive = submittedPrimitive
-        let currentVertexCount = submittedVertexCount
+        let batches = submittedBatches
+        submittedBatches.removeAll(keepingCapacity: true)
         submissionLock.unlock()
-        if let currentBuffer, currentVertexCount > 0 {
-            encoder.label = "Draw submitted legacy geometry"
-            encoder.setVertexBuffer(currentBuffer, offset: 0, index: 0)
-            encoder.drawPrimitives(
-                type: currentPrimitive,
-                vertexStart: 0,
-                vertexCount: currentVertexCount
-            )
+        if !batches.isEmpty {
+            for batch in batches where batch.vertexCount > 0 {
+                encoder.setVertexBuffer(batch.buffer, offset: 0, index: 0)
+                encoder.drawPrimitives(
+                    type: batch.primitive,
+                    vertexStart: 0,
+                    vertexCount: batch.vertexCount
+                )
+            }
         } else if let vertexBuffer {
             encoder.label = "Draw renderer bootstrap cube"
             encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
