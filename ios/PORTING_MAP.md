@@ -68,3 +68,9 @@ The current workflow generates an Xcode project from `ios/project.yml` with Xcod
 - [Gameplay input](../Minecraft.Client/Input.cpp)
 - [Client platform precompiled header](../Minecraft.Client/stdafx.h)
 - [World platform precompiled header](../Minecraft.World/stdafx.h)
+
+## Legacy vertex data preparation
+
+- `Minecraft.Client/Tesselator.cpp` initializes `useCompactFormat360` to `false` and writes the standard vertex record as eight 32-bit words (32 bytes): position XYZ, UV, packed RGBA, packed signed-byte normal, and a final texture-metadata/padding word.
+- `ios/renderer/LegacyVertexDecoder.cpp` now decodes that standard record into portable position, UV, normalized color, and normal fields. Signed normal bytes are decoded arithmetically so the `0x80` value is handled portably without relying on implementation-defined unsigned-to-signed narrowing.
+- The decoder has standalone C++ tests in `ios/renderer/tests/LegacyVertexDecoderTests.cpp`, included in the mobile-input/renderer CI job. It is not connected to `Tesselator`, `RenderManager`, or the Metal view yet. Compact 360, PS3, and Vita layouts remain unsupported by this decoder.
