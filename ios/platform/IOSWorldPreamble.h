@@ -40,6 +40,9 @@ using __int64 = long long;
 using byte = unsigned char;
 using BYTE = unsigned char;
 using ULONG_PTR = std::uintptr_t;
+
+#include "../../Minecraft.World/Definitions.h"
+#include "../../Minecraft.World/Mth.h"
 constexpr ULONG_PTR MAXULONG_PTR = std::numeric_limits<ULONG_PTR>::max();
 constexpr unsigned long PAGE_READWRITE = 0x04;
 
