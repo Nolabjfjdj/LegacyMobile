@@ -13,6 +13,8 @@ typedef std::vector<Object *> ObjectList;
 #define PI (3.141592654f)
 #define HALF_PI (1.570796327f)
 
+#ifndef LEGACY_BYTE_ORDER_DEFINED
+#define LEGACY_BYTE_ORDER_DEFINED
 enum ByteOrder
 {
 	BIGENDIAN,
@@ -24,6 +26,7 @@ enum ByteOrder
 	LOCALSYTEM_ENDIAN = LITTLEENDIAN,
 #endif
 };
+#endif
 enum EDefaultSkins
 {
 	eDefaultSkins_ServerSelected,
