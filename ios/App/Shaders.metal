@@ -8,6 +8,11 @@ struct LegacyVertex {
     packed_float3 normal;
 };
 
+struct LegacyMatrixUniforms {
+    float4x4 modelView;
+    float4x4 projection;
+};
+
 struct VoxelVertexOut {
     float4 position [[position]];
     float4 color;
@@ -15,10 +20,12 @@ struct VoxelVertexOut {
 
 vertex VoxelVertexOut vertex_main(
     uint vertexID [[vertex_id]],
-    const device LegacyVertex *vertices [[buffer(0)]]) {
+    const device LegacyVertex *vertices [[buffer(0)]],
+    constant LegacyMatrixUniforms& uniforms [[buffer(1)]]) {
     VoxelVertexOut out;
     const LegacyVertex currentVertex = vertices[vertexID];
-    out.position = float4(currentVertex.position, 1.0);
+    const float4 viewPosition = uniforms.modelView * float4(currentVertex.position, 1.0);
+    out.position = uniforms.projection * viewPosition;
     out.color = float4(currentVertex.color);
     return out;
 }
