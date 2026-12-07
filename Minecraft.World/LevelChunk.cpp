@@ -839,7 +839,7 @@ void LevelChunk::recalcHeight(int x, int yStart, int z)
 			SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 			for (int yy = y; yy < yOld; yy++)
 			{
-				skyLight = yChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+				skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, yy, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 				skyLight->set(x, (ChunkSectionStorage::localY(yy, Level::COMPRESSED_CHUNK_SECTION_HEIGHT)), z, 15);
 			}
 		} else
@@ -849,7 +849,7 @@ void LevelChunk::recalcHeight(int x, int yStart, int z)
 			SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 			for (int yy = yOld; yy < y; yy++)
 			{
-				skyLight = yChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+				skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, yy, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 				skyLight->set(x, (ChunkSectionStorage::localY(yy, Level::COMPRESSED_CHUNK_SECTION_HEIGHT)), z, 0);
 			}
 		}
