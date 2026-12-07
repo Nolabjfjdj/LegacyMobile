@@ -34,6 +34,7 @@ targets:
       - path: renderer/MatrixStacks.cpp
       - path: renderer/LegacyMatrixAdapter.cpp
       - path: renderer/MetalClipSpace.cpp
+      - path: renderer/LegacyRenderState.cpp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: site.legacy-mobile.app
