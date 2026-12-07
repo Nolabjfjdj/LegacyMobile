@@ -1,5 +1,12 @@
 #pragma once
 
+#ifndef PI
+#define PI (3.141592654f)
+#endif
+#ifndef HALF_PI
+#define HALF_PI (1.570796327f)
+#endif
+
 #include <algorithm>
 #include <atomic>
 #include <cassert>
