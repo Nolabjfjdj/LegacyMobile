@@ -1,16 +1,32 @@
+import Foundation
 import Metal
 import MetalKit
 
-private struct VoxelVertex {
-    var position: SIMD4<Float>
-    var color: SIMD4<Float>
+private struct LegacyVertexGPU {
+    var px: Float
+    var py: Float
+    var pz: Float
+    var u: Float
+    var v: Float
+    var r: Float
+    var g: Float
+    var b: Float
+    var a: Float
+    var nx: Float
+    var ny: Float
+    var nz: Float
 }
 
 final class MetalRenderer: NSObject, MTKViewDelegate {
+    private static let legacyVertexStride = 48
+
     private var device: MTLDevice?
     private var commandQueue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
     private var vertexBuffer: MTLBuffer?
+    private var submittedBuffer: MTLBuffer?
+    private var submittedPrimitive: MTLPrimitiveType = .triangle
+    private var submittedVertexCount = 0
 
     func configure(_ view: MTKView) {
         guard let device = view.device,
@@ -24,7 +40,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         self.commandQueue = commandQueue
 
         let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.label = "LegacyMobile voxel renderer"
+        descriptor.label = "LegacyMobile legacy vertex renderer"
         descriptor.vertexFunction = vertexFunction
         descriptor.fragmentFunction = fragmentFunction
         descriptor.colorAttachments[0].pixelFormat = view.colorPixelFormat
@@ -39,16 +55,69 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         let vertices = Self.makeCubeVertices()
         vertexBuffer = device.makeBuffer(
             bytes: vertices,
-            length: MemoryLayout<VoxelVertex>.stride * vertices.count,
+            length: MemoryLayout<LegacyVertexGPU>.stride * vertices.count,
             options: .storageModeShared
         )
+    }
+
+    @discardableResult
+    func submitLegacyVertices(_ data: Data, primitive: LegacyPrimitiveType) -> Bool {
+        guard let device,
+              MemoryLayout<LegacyVertexGPU>.stride == Self.legacyVertexStride else {
+            return false
+        }
+
+        var preparedPrimitive = primitive
+        guard let prepared = LegacyEngineBridge.prepareLegacyVertexData(
+            data as NSData,
+            primitive: primitive,
+            preparedPrimitive: &preparedPrimitive
+        ) else {
+            return false
+        }
+
+        let length = prepared.length
+        guard length > 0,
+              length % Self.legacyVertexStride == 0,
+              let buffer = device.makeBuffer(
+                bytes: prepared.bytes,
+                length: length,
+                options: .storageModeShared
+              ) else {
+            return false
+        }
+
+        let metalPrimitive: MTLPrimitiveType
+        switch preparedPrimitive {
+        case .triangleList:
+            metalPrimitive = .triangle
+        case .triangleStrip:
+            metalPrimitive = .triangleStrip
+        case .lineList:
+            metalPrimitive = .line
+        case .lineStrip:
+            metalPrimitive = .lineStrip
+        case .triangleFan, .quadList:
+            return false
+        @unknown default:
+            return false
+        }
+
+        submittedBuffer = buffer
+        submittedPrimitive = metalPrimitive
+        submittedVertexCount = length / Self.legacyVertexStride
+        return true
+    }
+
+    func clearSubmittedLegacyVertices() {
+        submittedBuffer = nil
+        submittedVertexCount = 0
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
         guard let pipeline,
-              let vertexBuffer,
               let pass = view.currentRenderPassDescriptor,
               let drawable = view.currentDrawable,
               let commandBuffer = commandQueue?.makeCommandBuffer(),
@@ -56,16 +125,26 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             return
         }
 
-        encoder.label = "Draw voxel test scene"
         encoder.setRenderPipelineState(pipeline)
-        encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
-        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36)
+        if let submittedBuffer, submittedVertexCount > 0 {
+            encoder.label = "Draw submitted legacy geometry"
+            encoder.setVertexBuffer(submittedBuffer, offset: 0, index: 0)
+            encoder.drawPrimitives(
+                type: submittedPrimitive,
+                vertexStart: 0,
+                vertexCount: submittedVertexCount
+            )
+        } else if let vertexBuffer {
+            encoder.label = "Draw renderer bootstrap cube"
+            encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36)
+        }
         encoder.endEncoding()
         commandBuffer.present(drawable)
         commandBuffer.commit()
     }
 
-    private static func makeCubeVertices() -> [VoxelVertex] {
+    private static func makeCubeVertices() -> [LegacyVertexGPU] {
         let top = SIMD4<Float>(0.42, 0.82, 0.36, 1)
         let left = SIMD4<Float>(0.22, 0.58, 0.28, 1)
         let right = SIMD4<Float>(0.15, 0.40, 0.22, 1)
@@ -81,15 +160,20 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         let p6 = SIMD4<Float>( 0.42,  0.42, -0.35, 1)
         let p7 = SIMD4<Float>(-0.42,  0.42, -0.35, 1)
 
+        func vertex(_ position: SIMD4<Float>, _ color: SIMD4<Float>) -> LegacyVertexGPU {
+            LegacyVertexGPU(
+                px: position.x, py: position.y, pz: position.z,
+                u: 0, v: 0,
+                r: color.x, g: color.y, b: color.z, a: color.w,
+                nx: 0, ny: 0, nz: 1
+            )
+        }
+
         func face(_ a: SIMD4<Float>, _ b: SIMD4<Float>, _ c: SIMD4<Float>,
-                  _ d: SIMD4<Float>, _ color: SIMD4<Float>) -> [VoxelVertex] {
+                  _ d: SIMD4<Float>, _ color: SIMD4<Float>) -> [LegacyVertexGPU] {
             [
-                VoxelVertex(position: a, color: color),
-                VoxelVertex(position: b, color: color),
-                VoxelVertex(position: c, color: color),
-                VoxelVertex(position: a, color: color),
-                VoxelVertex(position: c, color: color),
-                VoxelVertex(position: d, color: color)
+                vertex(a, color), vertex(b, color), vertex(c, color),
+                vertex(a, color), vertex(c, color), vertex(d, color)
             ]
         }
 
