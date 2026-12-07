@@ -17,7 +17,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    if (std::fabs(box->clipX(overlap, 1.0) - 1.0) > 1e-9) {
+    if (std::fabs(box->clipXCollide(overlap, 1.0) - 1.0) > 1e-9) {
         return EXIT_FAILURE;
     }
 
