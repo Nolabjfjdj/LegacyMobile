@@ -52,6 +52,14 @@ inline void* XPhysicalAlloc(std::size_t size, ULONG_PTR, ULONG_PTR alignment, un
     return posix_memalign(&memory, safeAlignment, size) == 0 ? memory : nullptr;
 }
 inline void XPhysicalFree(void* memory) { std::free(memory); }
+inline __int64 InterlockedLoadAcquire64(const volatile __int64* value) {
+    return __atomic_load_n(value, __ATOMIC_ACQUIRE);
+}
+inline __int64 InterlockedCompareExchangeRelease64(volatile __int64* destination, __int64 exchange, __int64 comparand) {
+    __int64 expected = comparand;
+    __atomic_compare_exchange_n(destination, &expected, exchange, false, __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+    return expected;
+}
 inline void* XMemCpy(void* destination, const void* source, std::size_t size) { return std::memcpy(destination, source, size); }
 inline void* XMemSet(void* destination, int value, std::size_t size) { return std::memset(destination, value, size); }
 
