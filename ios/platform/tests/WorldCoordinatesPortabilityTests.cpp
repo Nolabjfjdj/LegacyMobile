@@ -46,9 +46,9 @@ int main() {
         ChunkPos::hash_fnct(chunk) != ChunkPos::hashCode(-2, 3)) {
         return EXIT_FAILURE;
     }
-    ChunkPos same(-2, 3);
-    ChunkPos different(-2, 4);
-    if (!ChunkPos::eq_test(chunk, same) || ChunkPos::eq_test(chunk, different)) {
+    ChunkPos sameChunk(-2, 3);
+    ChunkPos differentChunk(-2, 4);
+    if (!ChunkPos::eq_test(chunk, sameChunk) || ChunkPos::eq_test(chunk, differentChunk)) {
         return EXIT_FAILURE;
     }
 
