@@ -300,14 +300,12 @@ void CompressedTileStorage::setData(byteArray dataIn, unsigned int inOffset)
 		return;
 	}
 
-	int offsets[512];
 	int memToAlloc = 0;
 //	static int type0 = 0, type1 = 0, type2 = 0, type4 = 0, type8 = 0, chunkTotal = 0;
 	
 	// Loop round all blocks
 	for( int i = 0; i < 512; i++ )
 	{
-		offsets[i] = memToAlloc;
 		// Count how many unique tile types are in the block - if unpacked_data isn't set then there isn't any data so we can't compress any further and require no storage.
 		// Store flags for each tile type used in an array of 4 64-bit flags.
 
