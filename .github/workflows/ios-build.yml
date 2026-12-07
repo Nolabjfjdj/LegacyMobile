@@ -238,6 +238,18 @@ jobs:
             ios/platform/tests/WorldCoordinatesPortabilityTests.cpp \
             -Wl,--gc-sections -o build/ios/world-coordinates-portability-tests
 
+      - name: Compile compressed tile storage portability tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -DIOS_PORT \
+            -IMinecraft.World -IMinecraft.World/x64headers -ffunction-sections -fdata-sections \
+            Minecraft.World/CompressedTileStorage.cpp \
+            ios/platform/tests/CompressedTileStoragePortabilityTests.cpp \
+            -Wl,--gc-sections -o build/ios/compressed-tile-storage-portability-tests
+
+      - name: Run compressed tile storage portability tests
+        run: ./build/ios/compressed-tile-storage-portability-tests
+
       - name: Run legacy math and tile position portability tests
         run: ./build/ios/world-coordinates-portability-tests
 
