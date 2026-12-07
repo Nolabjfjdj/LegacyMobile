@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "TilePos.h"
+#include "Mth.h"
 #include "Vec3.h"
 
 TilePos::TilePos(int x, int y, int z)
