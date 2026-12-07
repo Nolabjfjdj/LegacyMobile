@@ -22,6 +22,7 @@ targets:
       - path: ../Minecraft.World/TilePos.cpp
       - path: ../Minecraft.World/ChunkPos.cpp
       - path: ../Minecraft.World/CompressedTileStorage.cpp
+      - path: ../Minecraft.World/ChunkHeightmap.cpp
       - path: ../Minecraft.World/SparseDataStorage.cpp
       - path: ../Minecraft.World/SparseLightStorage.cpp
       - path: renderer/LegacyVertexDecoder.cpp
