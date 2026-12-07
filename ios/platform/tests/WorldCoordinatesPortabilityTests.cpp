@@ -16,7 +16,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    Vec3 vector(0.0, 0.0, 0.0);
+    Vec3::CreateNewThreadStorage();
     Vec3* point = Vec3::newTemp(-1.2, 4.8, 15.0);
     TilePos position(point);
     if (position.x != -2 || position.y != 4 || position.z != 15) {
