@@ -9,7 +9,10 @@ typedef NS_ENUM(NSInteger, LegacyPrimitiveType) {
     LegacyPrimitiveTypeLineStrip = 5
 };
 
+typedef BOOL (^LegacyRenderBatchHandler)(NSData *legacyData, LegacyPrimitiveType primitive);
+
 @interface LegacyEngineBridge : NSObject
++ (void)setRenderBatchHandler:(nullable LegacyRenderBatchHandler)handler;
 + (NSString *)runCoreSmokeTest;
 + (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
                                    primitive:(LegacyPrimitiveType)primitive
