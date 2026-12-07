@@ -98,3 +98,11 @@ The current workflow generates an Xcode project from `ios/project.yml` with Xcod
 - The Objective-C++ core smoke test now invokes the C boundary with a four-vertex quad batch and verifies that the registered handler receives the expected primitive and byte count.
 - Minecraft.Client/Tesselator.cpp now has an IOS_PORT-conditional submission path for standard, non-compact, non-projected batches. It forwards the vertex pointer, vertex count, primitive, and standard vertex type through the C boundary. The triangle-mode special case is normalized to triangle-list before forwarding.
 - This is source-level wiring, not yet a compiled engine integration: Minecraft.Client/stdafx.h still deliberately rejects IOS_PORT until client platform headers and adapters exist, and Tesselator.cpp is not part of ios/project.yml. The existing iOS archive therefore does not compile or execute this Tesselator path yet. Compact and projected vertex formats are intentionally not submitted.
+
+
+## OpenGL primitive mapping correction
+
+- Tesselator::begin/end receives legacy OpenGL primitive constants, not the renderer's compact 0..5 primitive enum. Directly casting the GL value would misclassify triangles and reject quads.
+- Added LegacyGLPrimitive to map the standard GL_LINES, GL_LINE_STRIP, GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_TRIANGLE_FAN, and GL_QUADS numeric constants to the internal LegacyPrimitive enum. Unsupported modes are rejected.
+- Tesselator's IOS_PORT path now uses this mapping before calling LegacyMobileSubmitRenderBatch. This corrects the earlier direct-cast assumption.
+- CI compiles and runs focused tests for every supported mapping and unsupported values.
