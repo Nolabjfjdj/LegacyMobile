@@ -26,6 +26,9 @@ targets:
       - path: renderer/LegacyVertexBatch.cpp
       - path: renderer/LegacyRenderSubmission.cpp
       - path: renderer/LegacyGLPrimitive.cpp
+      - path: renderer/MatrixStacks.cpp
+      - path: renderer/LegacyMatrixAdapter.cpp
+      - path: renderer/MetalClipSpace.cpp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: site.legacy-mobile.app
