@@ -70,6 +70,15 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    if (ChunkSectionStorage::blocks(&lowerBlocks, &upperBlocks, 127, 128)
+            ->isRenderChunkEmpty(112) ||
+        ChunkSectionStorage::blocks(&lowerBlocks, &upperBlocks, 128, 128)
+            ->isRenderChunkEmpty(0) ||
+        !ChunkSectionStorage::blocks(&lowerBlocks, &upperBlocks, 128, 128)
+            ->isRenderChunkEmpty(16)) {
+        return EXIT_FAILURE;
+    }
+
     CompressedTileStorage::tick();
     CompressedTileStorage::tick();
     CompressedTileStorage::tick();
