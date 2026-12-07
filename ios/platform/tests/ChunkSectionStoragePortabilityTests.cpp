@@ -70,6 +70,10 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    if (ChunkSectionStorage::highestNonEmptyY(&lowerBlocks, &upperBlocks, 128) != 128) {
+        return EXIT_FAILURE;
+    }
+
     if (ChunkSectionStorage::blocks(&lowerBlocks, &upperBlocks, 127, 128)
             ->isRenderChunkEmpty(112) ||
         ChunkSectionStorage::blocks(&lowerBlocks, &upperBlocks, 128, 128)
