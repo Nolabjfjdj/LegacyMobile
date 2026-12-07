@@ -2,6 +2,7 @@
 #include "Mth.h"
 #include "Random.h"
 #include "TilePos.h"
+#include "StringHelpers.h"
 #include "ChunkPos.h"
 #include "Vec3.h"
 
