@@ -86,7 +86,7 @@ int main() {
     byteArray blockInput(65536);
     byteArray blockOutput(65536);
     for (unsigned int i = 0; i < blockInput.length; ++i) {
-        blockInput[i] = static_cast<byte>((i * 37 + 11) & 0xff);
+        blockInput[i] = static_cast<unsigned char>((i * 37 + 11) & 0xff);
     }
     ChunkSectionStorage::setSectionData(&lowerBlocks, &upperBlocks, blockInput, 32768);
     ChunkSectionStorage::getSectionData(&lowerBlocks, &upperBlocks, blockOutput, 32768);
@@ -100,7 +100,7 @@ int main() {
     byteArray dataOutput(32768);
     byteArray lightOutput(32768);
     for (unsigned int i = 0; i < dataInput.length; ++i) {
-        dataInput[i] = static_cast<byte>((i * 19 + 7) & 0xff);
+        dataInput[i] = static_cast<unsigned char>((i * 19 + 7) & 0xff);
     }
     ChunkSectionStorage::setSectionData(&lowerData, &upperData, dataInput, 16384);
     ChunkSectionStorage::getSectionData(&lowerData, &upperData, dataOutput, 16384);
