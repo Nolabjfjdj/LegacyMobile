@@ -66,7 +66,7 @@ void DataOutputStream::close()
 //Writes out a byte to the underlying output stream as a 1-byte value. If no exception is thrown, the counter written is incremented by 1.
 //Parameters:
 //v - a byte value to be written.
-void DataOutputStream::writeByte(byte a)
+void DataOutputStream::writeByte(::byte a)
 {
 	stream->write( a );
 }
@@ -170,7 +170,7 @@ void DataOutputStream::writeChars(const wstring& str)
 }
 
 //Writes a boolean to the underlying output stream as a 1-byte value.
-//The value true is written out as the value (byte)1; the value false is written out as the value (byte)0.
+//The value true is written out as the value (::byte)1; the value false is written out as the value (byte)0.
 //If no exception is thrown, the counter written is incremented by 1.
 //Parameters:
 //v - a boolean value to be written.
