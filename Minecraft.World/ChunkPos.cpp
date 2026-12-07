@@ -1,5 +1,6 @@
 #include "stdafx.h"
-#include "net.minecraft.world.entity.h"
+#include "StringHelpers.h"
+#include "TilePos.h"
 #include "ChunkPos.h"
 
 ChunkPos::ChunkPos(int x, int z) : x( x ), z( z )
@@ -21,16 +22,6 @@ int ChunkPos::hashCode()
 	return h1 ^ h2;
 }
 
-double ChunkPos::distanceToSqr(shared_ptr<Entity> e)
-{
-	double xPos = x * 16 + 8;
-	double zPos = z * 16 + 8;
-
-	double xd = xPos - e->x;
-	double zd = zPos - e->z;
-
-	return xd * xd + zd * zd;
-}
 
 double ChunkPos::distanceToSqr(double px, double pz)
 {
