@@ -1,6 +1,12 @@
 import Foundation
 import Metal
 import MetalKit
+import simd
+
+private struct LegacyMatrixUniforms {
+    var modelView: simd_float4x4
+    var projection: simd_float4x4
+}
 
 private struct LegacyVertexGPU {
     var px: Float
@@ -30,6 +36,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var commandQueue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
     private var vertexBuffer: MTLBuffer?
+    private var modelViewMatrix = matrixIdentity
+    private var projectionMatrix = matrixIdentity
     private let submissionLock = NSLock()
     private var submittedBatches: [SubmittedBatch] = []
 
@@ -43,6 +51,10 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         self.device = device
         self.commandQueue = commandQueue
+        LegacyEngineBridge.setMatrixHandler { [weak self] modelView, projection in
+            guard let self else { return }
+            self.updateMatrices(modelView, projection)
+        }
         LegacyEngineBridge.setRenderBatchHandler { [weak self] data, primitive in
             guard let self else {
                 return false
@@ -147,6 +159,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
 
         encoder.setRenderPipelineState(pipeline)
+        var uniforms = LegacyMatrixUniforms(modelView: modelViewMatrix, projection: projectionMatrix)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<LegacyMatrixUniforms>.stride, index: 1)
         submissionLock.lock()
         let batches = submittedBatches
         submittedBatches.removeAll(keepingCapacity: true)
@@ -169,6 +183,30 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         commandBuffer.present(drawable)
         commandBuffer.commit()
     }
+
+
+    private func updateMatrices(_ modelView: Data, _ projection: Data) {
+        guard modelView.count == 16 * MemoryLayout<Float>.size,
+              projection.count == 16 * MemoryLayout<Float>.size else {
+            return
+        }
+        modelViewMatrix = Self.matrix(from: modelView)
+        projectionMatrix = Self.matrix(from: projection)
+    }
+
+    private static func matrix(from data: Data) -> simd_float4x4 {
+        let values = data.withUnsafeBytes { rawBuffer in
+            Array(rawBuffer.bindMemory(to: Float.self))
+        }
+        return simd_float4x4(columns: (
+            SIMD4<Float>(values[0], values[1], values[2], values[3]),
+            SIMD4<Float>(values[4], values[5], values[6], values[7]),
+            SIMD4<Float>(values[8], values[9], values[10], values[11]),
+            SIMD4<Float>(values[12], values[13], values[14], values[15])
+        ))
+    }
+
+    private static let matrixIdentity = matrix_identity_float4x4
 
     private static func makeCubeVertices() -> [LegacyVertexGPU] {
         let top = SIMD4<Float>(0.42, 0.82, 0.36, 1)
