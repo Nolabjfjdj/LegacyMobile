@@ -2307,14 +2307,15 @@ bool LevelChunk::isRenderChunkEmpty(int y)
 	{
 		return true;
 	}
-	if( y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT )
-	{
-		return upperBlocks->isRenderChunkEmpty( y -  Level::COMPRESSED_CHUNK_SECTION_HEIGHT );
-	}
-	else
-	{
-		return lowerBlocks->isRenderChunkEmpty( y );
-	}
+	CompressedTileStorage *blocks = ChunkSectionStorage::blocks(
+		lowerBlocks,
+		upperBlocks,
+		y,
+		Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	return blocks->isRenderChunkEmpty(
+		ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT)
+	);
 }
 
 // Set block data to that passed in in the input array of size 32768
