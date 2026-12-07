@@ -37,7 +37,9 @@ using charArray = arrayWithLength<char>;
 
 #ifndef LEGACY_BYTE_ORDER_DEFINED
 #define LEGACY_BYTE_ORDER_DEFINED
+#if !defined(IOS_PORT)
 enum ByteOrder { BIGENDIAN, LITTLEENDIAN, LOCALSYTEM_ENDIAN = LITTLEENDIAN };
+#endif
 #endif
 
 struct System {
