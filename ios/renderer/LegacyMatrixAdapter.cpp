@@ -1,5 +1,6 @@
 #include "LegacyMatrixAdapter.h"
 #include "IOSMatrixSubmission.h"
+#include "MetalClipSpace.h"
 
 #include <stdexcept>
 
@@ -86,9 +87,11 @@ bool LegacyMatrixAdapter::matrixDirty() const { return matrixDirty_; }
 const MatrixStacks& LegacyMatrixAdapter::stacks() const { return stacks_; }
 
 void LegacyMatrixAdapter::submitMatrices() const {
+    const Matrix4 metalProjection =
+        toMetalClipSpace(stacks_.get(MatrixMode::Projection));
     LegacyMobileSubmitMatrices(
         stacks_.get(MatrixMode::ModelView).data(),
-        stacks_.get(MatrixMode::Projection).data());
+        metalProjection.data());
 }
 
 }
