@@ -1,11 +1,13 @@
 #include "../IOSWorldPreamble.h"
 #include "ChunkSectionStorage.h"
+#include "SparseLightStorage.h"
 
 #include <cstdlib>
 
 int main() {
     CompressedTileStorage::staticCtor();
     SparseDataStorage::staticCtor();
+    SparseLightStorage::staticCtor();
 
     int lowerLight = 1;
     int upperLight = 2;
@@ -19,6 +21,18 @@ int main() {
     CompressedTileStorage upperBlocks(true);
     SparseDataStorage lowerData(true);
     SparseDataStorage upperData(true);
+    SparseLightStorage lowerSky(true, false);
+    SparseLightStorage upperSky(true, true);
+
+    ChunkSectionStorage::section(&lowerSky, &upperSky, 127, 128)->set(
+        1, ChunkSectionStorage::localY(127, 128), 2, 7
+    );
+    ChunkSectionStorage::section(&lowerSky, &upperSky, 128, 128)->set(
+        1, ChunkSectionStorage::localY(128, 128), 2, 11
+    );
+    if (lowerSky.get(1, 127, 2) != 7 || upperSky.get(1, 0, 2) != 11) {
+        return EXIT_FAILURE;
+    }
 
     if (ChunkSectionStorage::blocks(&lowerBlocks, &upperBlocks, 127, 128) != &lowerBlocks) {
         return EXIT_FAILURE;
