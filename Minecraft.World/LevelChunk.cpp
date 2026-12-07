@@ -2100,8 +2100,12 @@ void LevelChunk::updateBiomeFlags(int x, int z)
 // Get a byte array of length 16384 ( 128 x 16 x 16 x 0.5 ), containing data. Ordering same as java version if originalOrder set;
 void LevelChunk::getDataData(byteArray data)
 {
-	lowerData->getData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES/2) upperData->getData(data,Level::COMPRESSED_CHUNK_SECTION_TILES/2);
+	ChunkSectionStorage::getSectionData(
+		lowerData,
+		upperData,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES / 2
+	);
 }
 
 // Set data to data passed in input byte array of length 16384. This data must be in original (java version) order if originalOrder set.
@@ -2109,22 +2113,34 @@ void LevelChunk::setDataData(byteArray data)
 {
 	if( lowerData == NULL ) lowerData = new SparseDataStorage();
 	if( upperData == NULL ) upperData = new SparseDataStorage(true);
-	lowerData->setData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES/2) upperData->setData(data,Level::COMPRESSED_CHUNK_SECTION_TILES/2);
+	ChunkSectionStorage::setSectionData(
+		lowerData,
+		upperData,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES / 2
+	);
 }
 
 // Get a byte array of length 16384 ( 128 x 16 x 16 x 0.5 ), containing sky light data. Ordering same as java version if originalOrder set;
 void LevelChunk::getSkyLightData(byteArray data)
 {
-	lowerSkyLight->getData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES/2) upperSkyLight->getData(data,Level::COMPRESSED_CHUNK_SECTION_TILES/2);
+	ChunkSectionStorage::getSectionData(
+		lowerSkyLight,
+		upperSkyLight,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES / 2
+	);
 }
 
 // Get a byte array of length 16384 ( 128 x 16 x 16 x 0.5 ), containing block light data. Ordering same as java version if originalOrder set;
 void LevelChunk::getBlockLightData(byteArray data)
 {
-	lowerBlockLight->getData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES/2) upperBlockLight->getData(data,Level::COMPRESSED_CHUNK_SECTION_TILES/2);
+	ChunkSectionStorage::getSectionData(
+		lowerBlockLight,
+		upperBlockLight,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES / 2
+	);
 }
 
 // Set sky light data to data passed in input byte array of length 16384. This data must be in original (java version) order if originalOrder set.
@@ -2132,8 +2148,12 @@ void LevelChunk::setSkyLightData(byteArray data)
 {
 	if( lowerSkyLight == NULL ) lowerSkyLight = new SparseLightStorage(true);
 	if( upperSkyLight == NULL ) upperSkyLight = new SparseLightStorage(true,true);
-	lowerSkyLight->setData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES/2) upperSkyLight->setData(data,Level::COMPRESSED_CHUNK_SECTION_TILES/2);
+	ChunkSectionStorage::setSectionData(
+		lowerSkyLight,
+		upperSkyLight,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES / 2
+	);
 }
 
 // Set block light data to data passed in input byte array of length 16384. This data must be in original (java version) order if originalOrder set.
@@ -2141,8 +2161,12 @@ void LevelChunk::setBlockLightData(byteArray data)
 {
 	if( lowerBlockLight == NULL ) lowerBlockLight = new SparseLightStorage(false);
 	if( upperBlockLight == NULL ) upperBlockLight = new SparseLightStorage(false, true);
-	lowerBlockLight->setData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES/2) upperBlockLight->setData(data,Level::COMPRESSED_CHUNK_SECTION_TILES/2);
+	ChunkSectionStorage::setSectionData(
+		lowerBlockLight,
+		upperBlockLight,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES / 2
+	);
 }
 
 // Set sky light data to be all fully lit
