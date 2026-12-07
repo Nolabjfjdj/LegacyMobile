@@ -66,5 +66,13 @@ int main() {
         nullptr, 0, ios_renderer::LegacyPrimitive::TriangleList, batch));
     assert(batch.vertices.empty());
 
+    assert(ios_renderer::prepareLegacyVertexBatch(
+        nullptr, 0, ios_renderer::LegacyPrimitive::QuadList, batch));
+    assert(batch.primitive == ios_renderer::LegacyPrimitive::TriangleList);
+    assert(batch.vertices.empty());
+
+    assert(!ios_renderer::prepareLegacyVertexBatch(
+        triangles.data(), 3, static_cast<ios_renderer::LegacyPrimitive>(99), batch));
+
     return 0;
 }
