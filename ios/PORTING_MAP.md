@@ -12,7 +12,7 @@ This document records source paths verified in the repository. It is a dependenc
 4. Add the Xcode project/scheme and make the workflow fail if it cannot find/build the intended target. Package an unsigned IPA only after a successful archive.
 5. Only after that executable milestone, integrate the saved touch controls and GameController/DualSense adapter.
 
-The current workflow generates an Xcode project from `ios/project.yml` with XcodeGen, then archives and packages an unsigned IPA. A successful archive proves only that the current app target builds. It does not prove that the Minecraft runtime is compiled or launched: `ios/project.yml` currently includes only `Vec3.cpp`, `Random.cpp`, `AABB.cpp`, and `CompressedTileStorage.cpp` from the legacy game sources, while the app draws a separate Swift/Metal cube test scene.
+The current workflow generates an Xcode project from `ios/project.yml` with XcodeGen, then archives and packages an unsigned IPA. A successful archive proves only that the current app target builds. It does not prove that the Minecraft runtime is compiled or launched: `ios/project.yml` includes `Vec3.cpp`, `Random.cpp`, `AABB.cpp`, and `CompressedTileStorage.cpp` from the legacy game sources, plus the standalone vertex decoder and quad-triangulation utilities under `ios/renderer/`. The app still draws a separate Swift/Metal cube test scene.
 
 ## Verified game entry and runtime
 
