@@ -22,6 +22,14 @@ The current workflow generates an Xcode project from `ios/project.yml` with Xcod
 - The game start path therefore cannot be copied into an iOS app unchanged: it depends on console profile/storage/app services and a network-game thread.
 - `Minecraft.Client/TitleScreen.cpp` currently has its main `TitleScreen::render(...)` body inside `#if 0`, so enabling `Minecraft::init()` alone would not produce the normal rendered title screen. The rendering/UI path needs additional work beyond constructing `TitleScreen`.
 
+## Newly verified client renderer and platform-header dependencies
+
+- `Minecraft.World/stdafx.h` already has an `IOS_PORT` branch that includes `ios/platform/IOSWorldPreamble.h`. The client precompiled header does not have a corresponding Apple branch.
+- With `IOS_PORT` defined, `Minecraft.Client/stdafx.h` currently falls through its platform selection and includes the Orbis 4J headers. This is not a valid iOS configuration. A compile-time guard now stops that accidental fallback until the client-side Apple adapters exist.
+- The client renderer is reached through more than `glWrapper.cpp`: `Minecraft.cpp` calls `RenderManager.StartFrame()`, `Present()`, `IsWidescreen()`, `IsHiDef()`, `StateSetViewport()`, and command-buffer methods. `Tesselator.cpp` submits vertex batches through `DrawVertices()`, including compressed and textured vertex layouts. `Textures.cpp` uploads and updates texture data through `TextureData()` and `TextureDataUpdate()`.
+- `Screen::render()` already iterates and renders the screen's buttons, but `TitleScreen::render()` has its background, logo, version label, and call to `Screen::render()` inside `#if 0`. Reaching the title-screen object alone therefore does not produce a usable title menu.
+- The existing portable renderer code under `ios/renderer/` currently implements matrix stacks, a legacy matrix adapter, and projection conversion to Metal clip space. Those are tested components, not a complete `C4JRender` implementation, and they are not yet connected to the client runtime.
+
 ## Rendering boundary
 
 - `Minecraft.Client/glWrapper.cpp` maps legacy OpenGL-style calls such as `glTranslatef`, `glMatrixMode`, `glClear`, and display-list calls onto the global `RenderManager`.
