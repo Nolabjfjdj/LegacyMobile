@@ -270,6 +270,7 @@ jobs:
             -IMinecraft.World -IMinecraft.World/x64headers -ffunction-sections -fdata-sections \
             Minecraft.World/CompressedTileStorage.cpp \
             Minecraft.World/SparseDataStorage.cpp \
+            Minecraft.World/SparseLightStorage.cpp \
             ios/platform/tests/ChunkSectionStoragePortabilityTests.cpp \
             -Wl,--gc-sections -o build/ios/chunk-section-storage-portability-tests
 
