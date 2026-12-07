@@ -23,18 +23,17 @@ int recalculate(
     for (int x = 0; x < 16; ++x) {
         for (int z = 0; z < 16; ++z) {
             int y = maxBuildHeight - 1;
-            CompressedTileStorage *blocks =
-                y >= sectionHeight ? upperBlocks : lowerBlocks;
-
             while (y > 0) {
-                const int localY = (y - 1) % sectionHeight;
+                const int blockY = y - 1;
+                CompressedTileStorage *blocks =
+                    blockY >= sectionHeight ? upperBlocks : lowerBlocks;
+                const int localY = blockY % sectionHeight;
                 const int tile = blocks->get(x, localY, z) & 0xff;
                 if (lightBlock[tile] != 0) {
                     break;
                 }
 
                 --y;
-                blocks = y >= sectionHeight ? upperBlocks : lowerBlocks;
             }
 
             heightmap[(z << 4) | x] = static_cast<unsigned char>(y);
