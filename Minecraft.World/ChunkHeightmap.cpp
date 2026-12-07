@@ -15,6 +15,9 @@ int recalculate(
     }
 
     const int sectionHeight = 128;
+    if (maxBuildHeight > sectionHeight * 2) {
+        return -1;
+    }
     if (maxBuildHeight > sectionHeight && !upperBlocks) {
         return -1;
     }
