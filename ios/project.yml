@@ -23,6 +23,7 @@ targets:
       - path: renderer/QuadTriangulation.cpp
       - path: renderer/LegacyVertexBatch.cpp
       - path: renderer/LegacyRenderSubmission.cpp
+      - path: renderer/LegacyGLPrimitive.cpp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: site.legacy-mobile.app
