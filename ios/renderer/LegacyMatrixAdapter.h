@@ -24,6 +24,7 @@ public:
 
 private:
     static ios_renderer::MatrixMode decodeMode(int mode);
+    void submitMatrices() const;
 
     MatrixStacks stacks_;
     bool matrixDirty_ = true;
