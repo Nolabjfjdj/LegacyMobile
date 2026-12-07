@@ -44,7 +44,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         self.device = device
         self.commandQueue = commandQueue
         LegacyEngineBridge.setRenderBatchHandler { [weak self] data, primitive in
-            guard let self, let data else {
+            guard let self else {
                 return false
             }
             return self.submitLegacyVertices(data, primitive: primitive)
