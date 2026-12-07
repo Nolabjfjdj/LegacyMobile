@@ -161,6 +161,17 @@ jobs:
       - name: Run legacy render submission adapter tests
         run: ./build/ios/legacy-render-submission-tests
 
+      - name: Compile legacy OpenGL primitive mapping tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            ios/renderer/LegacyGLPrimitive.cpp \
+            ios/renderer/tests/LegacyGLPrimitiveTests.cpp \
+            -o build/ios/legacy-gl-primitive-tests
+
+      - name: Run legacy OpenGL primitive mapping tests
+        run: ./build/ios/legacy-gl-primitive-tests
+
       - name: Compile Metal clip-space conversion tests
         run: |
           set -euo pipefail
