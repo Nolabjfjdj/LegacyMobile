@@ -4,6 +4,8 @@
 #include "AABB.h"
 #include "../renderer/LegacyVertexBatch.h"
 #include "../renderer/IOSRenderSubmission.h"
+#include "../renderer/LegacyMatrixAdapter.h"
+#include "../renderer/MetalClipSpace.h"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -115,6 +117,26 @@ static LegacyRenderBatchHandler gLegacyRenderBatchHandler;
         }
     }
 
+    ios_renderer::LegacyMatrixAdapter matrices;
+    matrices.MatrixMode(0);
+    matrices.MatrixSetIdentity();
+    matrices.MatrixTranslate(1.0f, 2.0f, 3.0f);
+    const float* modelView = matrices.MatrixGet(0);
+    const bool modelViewValid =
+        std::fabs(modelView[12] - 1.0f) < 1e-6f &&
+        std::fabs(modelView[13] - 2.0f) < 1e-6f &&
+        std::fabs(modelView[14] - 3.0f) < 1e-6f;
+    matrices.MatrixMode(1);
+    matrices.MatrixSetIdentity();
+    matrices.MatrixPerspective(70.0f, 1.5f, 0.1f, 100.0f);
+    const ios_renderer::Matrix4 metalProjection =
+        ios_renderer::toMetalClipSpace(matrices.stacks().get(ios_renderer::MatrixMode::Projection));
+    const bool projectionValid =
+        std::isfinite(metalProjection[0]) &&
+        std::isfinite(metalProjection[5]) &&
+        std::fabs(metalProjection[11] + 1.0f) < 1e-6f;
+    const bool matrixValid = modelViewValid && projectionValid;
+
     std::uint32_t rawVertices[32] = {};
     const float positions[4][3] = {
         {0.0f, 0.0f, 0.0f},
@@ -157,12 +179,12 @@ static LegacyRenderBatchHandler gLegacyRenderBatchHandler;
     [self setRenderBatchHandler:nil];
 
     if (valid && randomValid && collisionValid && synchronizationValid &&
-        geometryValid && submissionValid && submissionCallbackInvoked) {
+        geometryValid && matrixValid && submissionValid && submissionCallbackInvoked) {
         return [NSString stringWithFormat:
-            @"Legacy C++ core linked · Vec3 + Random + AABB + vertex preparation passed · length %.1f",
+            @"Legacy C++ core linked · Vec3 + Random + AABB + matrices + vertex preparation passed · length %.1f",
             length];
     }
-    return @"Legacy C++ core linked · core check failed";
+    return @"Legacy C++ core linked · core or matrix check failed";
 }
 
 @end
