@@ -2321,15 +2321,23 @@ bool LevelChunk::isRenderChunkEmpty(int y)
 // Set block data to that passed in in the input array of size 32768
 void LevelChunk::setBlockData(byteArray data)
 {
-	lowerBlocks->setData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES) upperBlocks->setData(data,Level::COMPRESSED_CHUNK_SECTION_TILES);
+	ChunkSectionStorage::setSectionData(
+		lowerBlocks,
+		upperBlocks,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES
+	);
 }
 
 // Sets data in passed in array of size 32768, from the block data in this chunk
 void LevelChunk::getBlockData(byteArray data)
 {
-	lowerBlocks->getData(data,0);
-	if(data.length > Level::COMPRESSED_CHUNK_SECTION_TILES) upperBlocks->getData(data,Level::COMPRESSED_CHUNK_SECTION_TILES);
+	ChunkSectionStorage::getSectionData(
+		lowerBlocks,
+		upperBlocks,
+		data,
+		Level::COMPRESSED_CHUNK_SECTION_TILES
+	);
 }
 
 int LevelChunk::getBlocksAllocatedSize(int *count0, int *count1, int *count2, int *count4, int *count8)
