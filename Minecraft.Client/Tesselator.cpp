@@ -131,10 +131,12 @@ void Tesselator::end()
 		}
 #if defined(IOS_PORT)
         if (!useCompactFormat360 && !useProjectedTexturePixelShader) {
+            const int renderPrimitive =
+                mode == GL_QUADS && TRIANGLE_MODE ? 0 : static_cast<int>(mode);
             LegacyMobileSubmitRenderBatch(
                 _array->data,
                 static_cast<std::size_t>(vertices),
-                static_cast<int>(mode),
+                renderPrimitive,
                 0);
         }
 #else
