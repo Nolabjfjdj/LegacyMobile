@@ -593,8 +593,8 @@ void LevelChunk::recalcHeightmap()
             if (!level->dimension->hasCeiling)
 			{
                 int br = Level::MAX_BRIGHTNESS;
-				int yy = Level::maxBuildHeight - 1;
 #ifdef __PSVITA__
+				int yy = Level::maxBuildHeight - 1;
 				int offset = Level::COMPRESSED_CHUNK_SECTION_TILES;
 				SparseLightStorage *skyLight = upperSkyLight;
 				yy = 127;
