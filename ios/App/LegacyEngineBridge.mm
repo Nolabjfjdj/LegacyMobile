@@ -77,25 +77,26 @@
     }
 
     std::uint32_t rawVertices[32] = {};
-    const float positions[3] = {0.0f, 1.0f, 0.0f};
+    const float positions[4][3] = {
+        {0.0f, 0.0f, 0.0f},
+        {1.0f, 0.0f, 0.0f},
+        {1.0f, 1.0f, 0.0f},
+        {0.0f, 1.0f, 0.0f}
+    };
     const float uv[2] = {0.25f, 0.75f};
-    for (int index = 0; index < 3; ++index) {
-        std::memcpy(&rawVertices[index], &positions[index], sizeof(float));
+    for (int vertex = 0; vertex < 4; ++vertex) {
+        const int base = vertex * 8;
+        for (int component = 0; component < 3; ++component) {
+            std::memcpy(&rawVertices[base + component],
+                        &positions[vertex][component], sizeof(float));
+        }
+        for (int component = 0; component < 2; ++component) {
+            std::memcpy(&rawVertices[base + 3 + component],
+                        &uv[component], sizeof(float));
+        }
+        rawVertices[base + 5] = 0xff804020u;
+        rawVertices[base + 6] = 0x007f0081u;
     }
-    for (int index = 0; index < 2; ++index) {
-        std::memcpy(&rawVertices[3 + index], &uv[index], sizeof(float));
-    }
-    rawVertices[5] = 0xff804020u;
-    rawVertices[6] = 0x007f0081u;
-    rawVertices[8] = 1u;
-    rawVertices[16] = 1u;
-    rawVertices[24] = 1u;
-    rawVertices[13] = 0xff804020u;
-    rawVertices[14] = 0x007f0081u;
-    rawVertices[21] = 0xff804020u;
-    rawVertices[22] = 0x007f0081u;
-    rawVertices[29] = 0xff804020u;
-    rawVertices[30] = 0x007f0081u;
     NSData *rawData = [NSData dataWithBytes:rawVertices length:sizeof(rawVertices)];
     NSData *prepared = [self prepareLegacyVertexData:rawData quadList:YES];
     const bool geometryValid = prepared != nil &&
