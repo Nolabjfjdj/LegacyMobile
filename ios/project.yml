@@ -22,6 +22,8 @@ targets:
       - path: ../Minecraft.World/TilePos.cpp
       - path: ../Minecraft.World/ChunkPos.cpp
       - path: ../Minecraft.World/CompressedTileStorage.cpp
+      - path: ../Minecraft.World/SparseDataStorage.cpp
+      - path: ../Minecraft.World/SparseLightStorage.cpp
       - path: renderer/LegacyVertexDecoder.cpp
       - path: renderer/QuadTriangulation.cpp
       - path: renderer/LegacyVertexBatch.cpp
