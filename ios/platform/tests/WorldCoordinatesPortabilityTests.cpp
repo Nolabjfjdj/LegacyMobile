@@ -2,6 +2,7 @@
 #include "Mth.h"
 #include "Random.h"
 #include "TilePos.h"
+#include "ChunkPos.h"
 #include "Vec3.h"
 
 #include <cmath>
@@ -29,6 +30,24 @@ int main() {
     TilePos different(1, 2, 4);
     if (!TilePos::eq_test(first, same) || TilePos::eq_test(first, different) ||
         TilePos::hash_fnct(first) != TilePos::hash_fnct(same)) {
+        return EXIT_FAILURE;
+    }
+
+    ChunkPos chunk(-2, 3);
+    if (chunk.getMiddleBlockX() != -24 || chunk.getMiddleBlockZ() != 56) {
+        return EXIT_FAILURE;
+    }
+    TilePos middle = chunk.getMiddleBlockPosition(64);
+    if (middle.x != -24 || middle.y != 64 || middle.z != 56) {
+        return EXIT_FAILURE;
+    }
+    if (chunk.distanceToSqr(-24.0, 56.0) != 0.0 ||
+        ChunkPos::hash_fnct(chunk) != ChunkPos::hashCode(-2, 3)) {
+        return EXIT_FAILURE;
+    }
+    ChunkPos same(-2, 3);
+    ChunkPos different(-2, 4);
+    if (!ChunkPos::eq_test(chunk, same) || ChunkPos::eq_test(chunk, different)) {
         return EXIT_FAILURE;
     }
 
