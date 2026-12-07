@@ -185,6 +185,17 @@ jobs:
       - name: Run Metal clip-space conversion tests
         run: ./build/ios/metal-clip-space-tests
 
+      - name: Compile iOS world preamble portability tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -pthread -DIOS_PORT \
+            -IMinecraft.World -IMinecraft.World/x64headers \
+            ios/platform/tests/IOSWorldPreambleTests.cpp \
+            -o build/ios/ios-world-preamble-tests
+
+      - name: Run iOS world preamble portability tests
+        run: ./build/ios/ios-world-preamble-tests
+
       - name: Compile portable legacy Vec3 source with iOS platform preamble
         run: |
           set -euo pipefail
