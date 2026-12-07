@@ -1,7 +1,14 @@
-name: Legacy iOS build (manual)
+name: Legacy iOS build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - "Minecraft.World/**"
+      - ".github/workflows/ios-build.yml"
 
 permissions:
   contents: read
@@ -142,6 +149,9 @@ jobs:
         run: ./build/ios/random-portability-tests
 
   build-unsigned-ipa:
+    needs:
+      - source-audit
+      - mobile-input-tests
     name: Build unsigned IPA
     runs-on: macos-15
     timeout-minutes: 45
