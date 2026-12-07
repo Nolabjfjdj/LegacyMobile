@@ -27,7 +27,7 @@ void testStandardVertexLayout() {
     writeFloat(words, 3, 0.5f);
     writeFloat(words, 4, 0.25f);
     words[5] = 0x804020ffu;
-    words[6] = 0x00007f81u;
+    words[6] = 0x00008081u;
 
     std::vector<LegacyVertex> decoded;
     assert(decodeLegacyStandardVertices(words, 1, decoded));
@@ -43,7 +43,7 @@ void testStandardVertexLayout() {
     assert(near(vertex.color[2], 32.0f / 255.0f));
     assert(near(vertex.color[3], 1.0f));
     assert(near(vertex.normal[0], -127.0f / 127.0f));
-    assert(near(vertex.normal[1], 127.0f / 127.0f));
+    assert(near(vertex.normal[1], -1.0f));
     assert(near(vertex.normal[2], 0.0f));
 }
 
