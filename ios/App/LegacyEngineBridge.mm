@@ -2,9 +2,47 @@
 #include "Vec3.h"
 #include "Random.h"
 #include "AABB.h"
+#include "../renderer/LegacyVertexDecoder.h"
+#include "../renderer/QuadTriangulation.h"
 #include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <vector>
 
 @implementation LegacyEngineBridge
+
++ (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
+                                    quadList:(BOOL)quadList {
+    if (legacyData == nil || legacyData.length % 32 != 0) {
+        return nil;
+    }
+
+    const std::size_t vertexCount = legacyData.length / 32;
+    std::vector<ios_renderer::LegacyVertex> decoded;
+    if (!ios_renderer::decodeLegacyStandardVertices(
+            legacyData.bytes, vertexCount, decoded)) {
+        return nil;
+    }
+
+    if (quadList) {
+        std::vector<ios_renderer::LegacyVertex> triangles;
+        if (!ios_renderer::expandQuadListToTriangles(decoded, triangles)) {
+            return nil;
+        }
+        decoded.swap(triangles);
+    }
+
+    if (decoded.size() >
+        std::numeric_limits<std::size_t>::max() /
+            sizeof(ios_renderer::LegacyVertex)) {
+        return nil;
+    }
+
+    const std::size_t outputLength =
+        decoded.size() * sizeof(ios_renderer::LegacyVertex);
+    return [NSData dataWithBytes:decoded.data() length:outputLength];
+}
 
 + (NSString *)runCoreSmokeTest {
     Vec3::CreateNewThreadStorage();
@@ -37,8 +75,37 @@
             break;
         }
     }
-    if (valid && randomValid && collisionValid && synchronizationValid) {
-        return [NSString stringWithFormat:@"Legacy C++ core linked · Vec3 + Random + AABB + iOS mutex passed · length %.1f", length];
+
+    std::uint32_t rawVertices[32] = {};
+    const float positions[3] = {0.0f, 1.0f, 0.0f};
+    const float uv[2] = {0.25f, 0.75f};
+    for (int index = 0; index < 3; ++index) {
+        std::memcpy(&rawVertices[index], &positions[index], sizeof(float));
+    }
+    for (int index = 0; index < 2; ++index) {
+        std::memcpy(&rawVertices[3 + index], &uv[index], sizeof(float));
+    }
+    rawVertices[5] = 0xff804020u;
+    rawVertices[6] = 0x007f0081u;
+    rawVertices[8] = 1u;
+    rawVertices[16] = 1u;
+    rawVertices[24] = 1u;
+    rawVertices[13] = 0xff804020u;
+    rawVertices[14] = 0x007f0081u;
+    rawVertices[21] = 0xff804020u;
+    rawVertices[22] = 0x007f0081u;
+    rawVertices[29] = 0xff804020u;
+    rawVertices[30] = 0x007f0081u;
+    NSData *rawData = [NSData dataWithBytes:rawVertices length:sizeof(rawVertices)];
+    NSData *prepared = [self prepareLegacyVertexData:rawData quadList:YES];
+    const bool geometryValid = prepared != nil &&
+        prepared.length == 6 * sizeof(ios_renderer::LegacyVertex);
+
+    if (valid && randomValid && collisionValid && synchronizationValid &&
+        geometryValid) {
+        return [NSString stringWithFormat:
+            @"Legacy C++ core linked · Vec3 + Random + AABB + vertex preparation passed · length %.1f",
+            length];
     }
     return @"Legacy C++ core linked · core check failed";
 }
