@@ -10,6 +10,10 @@ bool prepareLegacyVertexBatch(const void* source, std::size_t vertexCount,
     destination.vertices.clear();
     destination.primitive = primitive;
 
+    if (primitive == LegacyPrimitive::QuadList) {
+        destination.primitive = LegacyPrimitive::TriangleList;
+    }
+
     if (vertexCount == 0) {
         return true;
     }
@@ -23,7 +27,6 @@ bool prepareLegacyVertexBatch(const void* source, std::size_t vertexCount,
         if (!expandQuadListToTriangles(decoded, destination.vertices)) {
             return false;
         }
-        destination.primitive = LegacyPrimitive::TriangleList;
         return true;
     }
 
@@ -42,6 +45,8 @@ bool prepareLegacyVertexBatch(const void* source, std::size_t vertexCount,
             if (vertexCount < 2) return false;
             break;
         case LegacyPrimitive::QuadList:
+            return false;
+        default:
             return false;
     }
 
