@@ -26,7 +26,9 @@ float decodeColor(std::uint32_t color, unsigned int shift) {
 }
 
 float decodeNormal(std::uint32_t normal, unsigned int shift) {
-    const auto component = static_cast<std::int8_t>((normal >> shift) & 0xffu);
+    const std::uint32_t raw = (normal >> shift) & 0xffu;
+    const int component = raw < 0x80u ? static_cast<int>(raw)
+                                     : static_cast<int>(raw) - 0x100;
     const float value = static_cast<float>(component) / 127.0f;
     return value < -1.0f ? -1.0f : value;
 }
