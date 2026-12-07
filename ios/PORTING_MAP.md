@@ -106,3 +106,16 @@ The current workflow generates an Xcode project from `ios/project.yml` with Xcod
 - Added LegacyGLPrimitive to map the standard GL_LINES, GL_LINE_STRIP, GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_TRIANGLE_FAN, and GL_QUADS numeric constants to the internal LegacyPrimitive enum. Unsupported modes are rejected.
 - Tesselator's IOS_PORT path now uses this mapping before calling LegacyMobileSubmitRenderBatch. This corrects the earlier direct-cast assumption.
 - CI compiles and runs focused tests for every supported mapping and unsupported values.
+
+
+## Main-loop trace correction (verified in Minecraft.cpp)
+
+- `Minecraft::run()` is not the active frame loop in this source revision. Its active body sets `running = true`, calls `init()`, and then returns. The former self-contained loop is inside a disabled `#if 0` block.
+- The active console-oriented frame/tick work is in `Minecraft::run_middle()`. It resets the world math pools, performs tick/update work, updates sound and lighting, selects local-player viewports, calls `gameRenderer->render(...)`, and flushes graphics. This function also directly depends on console globals and services such as `ProfileManager`, `StorageManager`, `g_NetworkManager`, `InputManager`, `ui`, and the global `app`.
+- `Minecraft::run_end()` only calls `destroy()`. Therefore, a new iOS host cannot simply call `Minecraft::run()` and expect a running game loop. It needs an explicit lifecycle owner that initializes the runtime, schedules the active frame/tick work, and safely shuts it down.
+- `Minecraft::init()` has a concrete dependency chain: working-directory and save storage (`getWorkingDirectory`, `McRegionLevelStorageSource`), options, texture-pack repository, texture loading/stitching, fonts, `GameRenderer`, mouse/input setup, `LevelRenderer`, `ParticleEngine`, background downloader, GUI, title screen, and progress renderer. Several of these paths depend on filesystem, threading, input, and renderer services that do not yet have iOS implementations.
+- Initialization also issues legacy graphics-state calls (texture/depth/alpha/cull state, projection/model-view matrices, viewport) and locks static renderer command-buffer creation. These calls must be backed by a real iOS renderer before the client initialization path can be considered integrated.
+- The active `run_middle()` frame code calls `RenderManager.StateSetViewport`, `gameRenderer->render`, and `glFlush`; its game-render path depends on the renderer's viewport, texture, state, vertex, and frame lifecycle operations. A matrix submission bridge alone is not enough.
+- The existing Windows64 `TemporaryCreateGameStart()` remains unsuitable as the iOS world-creation path: it configures console settings and storage, fakes a local player join, and starts the network-game thread. A separate local-world startup route must be traced and adapted without importing those console services.
+
+**Implementation consequence:** the next safe engine milestone is not to add `Minecraft.cpp` to Xcode yet. First isolate an iOS-owned lifecycle and local-world bootstrap contract, then provide the filesystem/thread/input/audio/render services required by the exact dependency chain. Only after those boundaries exist should the real client translation units be added to the app target.
