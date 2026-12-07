@@ -69,7 +69,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
 
         var preparedPrimitive = primitive
         guard let prepared = LegacyEngineBridge.prepareLegacyVertexData(
-            data as NSData,
+            data,
             primitive: primitive,
             preparedPrimitive: &preparedPrimitive
         ) else {
