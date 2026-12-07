@@ -49,6 +49,18 @@ int main() {
     assert(batch.primitive == ios_renderer::LegacyPrimitive::TriangleList);
     assert(batch.vertices.size() == 3);
 
+    const auto fan = makeVertices(5);
+    assert(ios_renderer::prepareLegacyVertexBatch(
+        fan.data(), 5, ios_renderer::LegacyPrimitive::TriangleFan, batch));
+    assert(batch.primitive == ios_renderer::LegacyPrimitive::TriangleList);
+    assert(batch.vertices.size() == 9);
+    assert(batch.vertices[0].position[0] == 0.0f);
+    assert(batch.vertices[1].position[0] == 1.0f);
+    assert(batch.vertices[2].position[0] == 2.0f);
+    assert(batch.vertices[3].position[0] == 0.0f);
+    assert(batch.vertices[4].position[0] == 2.0f);
+    assert(batch.vertices[5].position[0] == 3.0f);
+
     const auto lines = makeVertices(2);
     assert(ios_renderer::prepareLegacyVertexBatch(
         lines.data(), 2, ios_renderer::LegacyPrimitive::LineList, batch));
