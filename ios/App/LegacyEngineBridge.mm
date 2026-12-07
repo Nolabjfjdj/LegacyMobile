@@ -12,19 +12,40 @@
 @implementation LegacyEngineBridge
 
 + (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
-                                    quadList:(BOOL)quadList {
+                                   primitive:(LegacyPrimitiveType)primitive
+                            preparedPrimitive:(LegacyPrimitiveType *)preparedPrimitive {
     if (legacyData == nil || legacyData.length % 32 != 0) {
         return nil;
     }
 
+    ios_renderer::LegacyPrimitive sourcePrimitive;
+    switch (primitive) {
+        case LegacyPrimitiveTypeTriangleList:
+            sourcePrimitive = ios_renderer::LegacyPrimitive::TriangleList;
+            break;
+        case LegacyPrimitiveTypeTriangleStrip:
+            sourcePrimitive = ios_renderer::LegacyPrimitive::TriangleStrip;
+            break;
+        case LegacyPrimitiveTypeTriangleFan:
+            sourcePrimitive = ios_renderer::LegacyPrimitive::TriangleFan;
+            break;
+        case LegacyPrimitiveTypeQuadList:
+            sourcePrimitive = ios_renderer::LegacyPrimitive::QuadList;
+            break;
+        case LegacyPrimitiveTypeLineList:
+            sourcePrimitive = ios_renderer::LegacyPrimitive::LineList;
+            break;
+        case LegacyPrimitiveTypeLineStrip:
+            sourcePrimitive = ios_renderer::LegacyPrimitive::LineStrip;
+            break;
+        default:
+            return nil;
+    }
+
     const std::size_t vertexCount = legacyData.length / 32;
     ios_renderer::PreparedVertexBatch batch;
-    const ios_renderer::LegacyPrimitive primitive = quadList
-        ? ios_renderer::LegacyPrimitive::QuadList
-        : ios_renderer::LegacyPrimitive::TriangleList;
-
     if (!ios_renderer::prepareLegacyVertexBatch(
-            legacyData.bytes, vertexCount, primitive, batch)) {
+            legacyData.bytes, vertexCount, sourcePrimitive, batch)) {
         return nil;
     }
 
@@ -34,8 +55,15 @@
         return nil;
     }
 
+    if (preparedPrimitive != nullptr) {
+        *preparedPrimitive = static_cast<LegacyPrimitiveType>(batch.primitive);
+    }
+
     const std::size_t outputLength =
         batch.vertices.size() * sizeof(ios_renderer::LegacyVertex);
+    if (outputLength == 0) {
+        return [NSData data];
+    }
     return [NSData dataWithBytes:batch.vertices.data() length:outputLength];
 }
 
@@ -93,9 +121,13 @@
         rawVertices[base + 6] = 0x007f0081u;
     }
     NSData *rawData = [NSData dataWithBytes:rawVertices length:sizeof(rawVertices)];
-    NSData *prepared = [self prepareLegacyVertexData:rawData quadList:YES];
+    LegacyPrimitiveType preparedPrimitive = LegacyPrimitiveTypeLineList;
+    NSData *prepared = [self prepareLegacyVertexData:rawData
+                                           primitive:LegacyPrimitiveTypeQuadList
+                                    preparedPrimitive:&preparedPrimitive];
     const bool geometryValid = prepared != nil &&
-        prepared.length == 6 * sizeof(ios_renderer::LegacyVertex);
+        prepared.length == 6 * sizeof(ios_renderer::LegacyVertex) &&
+        preparedPrimitive == LegacyPrimitiveTypeTriangleList;
 
     if (valid && randomValid && collisionValid && synchronizationValid &&
         geometryValid) {
