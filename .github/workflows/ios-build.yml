@@ -123,6 +123,17 @@ jobs:
       - name: Run legacy vertex decoder tests
         run: ./build/ios/legacy-vertex-decoder-tests
 
+      - name: Compile legacy quad triangulation tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            ios/renderer/QuadTriangulation.cpp \
+            ios/renderer/tests/QuadTriangulationTests.cpp \
+            -o build/ios/quad-triangulation-tests
+
+      - name: Run legacy quad triangulation tests
+        run: ./build/ios/quad-triangulation-tests
+
       - name: Compile Metal clip-space conversion tests
         run: |
           set -euo pipefail
