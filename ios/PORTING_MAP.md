@@ -74,3 +74,9 @@ The current workflow generates an Xcode project from `ios/project.yml` with Xcod
 - `Minecraft.Client/Tesselator.cpp` initializes `useCompactFormat360` to `false` and writes the standard vertex record as eight 32-bit words (32 bytes): position XYZ, UV, packed RGBA, packed signed-byte normal, and a final texture-metadata/padding word.
 - `ios/renderer/LegacyVertexDecoder.cpp` now decodes that standard record into portable position, UV, normalized color, and normal fields. Signed normal bytes are decoded arithmetically so the `0x80` value is handled portably without relying on implementation-defined unsigned-to-signed narrowing.
 - The decoder has standalone C++ tests in `ios/renderer/tests/LegacyVertexDecoderTests.cpp`, included in the mobile-input/renderer CI job. It is not connected to `Tesselator`, `RenderManager`, or the Metal view yet. Compact 360, PS3, and Vita layouts remain unsupported by this decoder.
+
+## Metal primitive preparation
+
+- The legacy renderer contract exposes `PRIMITIVE_TYPE_QUAD_LIST`, but Metal's primitive types do not include quads. `ios/renderer/QuadTriangulation.cpp` now expands each four-vertex quad into two triangles in the order `(0, 1, 2)` and `(0, 2, 3)`.
+- The conversion rejects incomplete groups instead of silently dropping or guessing vertices, and it has standalone C++ tests in `ios/renderer/tests/QuadTriangulationTests.cpp`.
+- This is a tested geometry-preparation utility only. `Tesselator::end()` still submits to the unavailable legacy `RenderManager`; no Metal draw call or engine integration has been added yet.
