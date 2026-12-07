@@ -196,6 +196,22 @@ jobs:
       - name: Run portable legacy Vec3 tests
         run: ./build/ios/vec3-portability-tests
 
+      - name: Compile legacy AABB portability tests with address sanitizer
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -DIOS_PORT \
+            -IMinecraft.World -ffunction-sections -fdata-sections \
+            -fsanitize=address \
+            Minecraft.World/Vec3.cpp \
+            Minecraft.World/AABB.cpp \
+            ios/platform/tests/AABBPortabilityTests.cpp \
+            -Wl,--gc-sections -o build/ios/aabb-portability-tests
+
+      - name: Run legacy AABB portability tests
+        env:
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1
+        run: ./build/ios/aabb-portability-tests
+
       - name: Compile legacy Random source for iOS portability
         run: |
           set -euo pipefail
