@@ -159,12 +159,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
 
         encoder.setRenderPipelineState(pipeline)
-        var uniforms = LegacyMatrixUniforms(modelView: modelViewMatrix, projection: projectionMatrix)
-        encoder.setVertexBytes(&uniforms, length: MemoryLayout<LegacyMatrixUniforms>.stride, index: 1)
         submissionLock.lock()
+        let modelView = modelViewMatrix
+        let projection = projectionMatrix
         let batches = submittedBatches
         submittedBatches.removeAll(keepingCapacity: true)
         submissionLock.unlock()
+        var uniforms = LegacyMatrixUniforms(modelView: modelView, projection: projection)
+        encoder.setVertexBytes(&uniforms, length: MemoryLayout<LegacyMatrixUniforms>.stride, index: 1)
         if !batches.isEmpty {
             for batch in batches where batch.vertexCount > 0 {
                 encoder.setVertexBuffer(batch.buffer, offset: 0, index: 0)
@@ -190,8 +192,12 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
               projection.count == 16 * MemoryLayout<Float>.size else {
             return
         }
-        modelViewMatrix = Self.matrix(from: modelView)
-        projectionMatrix = Self.matrix(from: projection)
+        let nextModelView = Self.matrix(from: modelView)
+        let nextProjection = Self.matrix(from: projection)
+        submissionLock.lock()
+        modelViewMatrix = nextModelView
+        projectionMatrix = nextProjection
+        submissionLock.unlock()
     }
 
     private static func matrix(from data: Data) -> simd_float4x4 {
