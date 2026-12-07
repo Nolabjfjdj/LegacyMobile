@@ -27,6 +27,17 @@ void testLegacyMatrixCalls() {
     assert(near(renderer.MatrixGet(0)[0], 1.0f));
 }
 
+void testRotationMatrix() {
+    LegacyMatrixAdapter renderer;
+    renderer.MatrixMode(0);
+    renderer.MatrixSetIdentity();
+    renderer.MatrixRotate(1.57079632679f, 0.0f, 0.0f, 1.0f);
+    assert(near(renderer.MatrixGet(0)[0], 0.0f));
+    assert(near(renderer.MatrixGet(0)[1], 1.0f));
+    assert(near(renderer.MatrixGet(0)[4], -1.0f));
+    assert(near(renderer.MatrixGet(0)[5], 0.0f));
+}
+
 void testOpenGLLegacyEnums() {
     LegacyMatrixAdapter renderer;
     renderer.MatrixMode(0x1700);
@@ -58,6 +69,7 @@ void testProjectionAndModeValidation() {
 
 int main() {
     testLegacyMatrixCalls();
+    testRotationMatrix();
     testProjectionAndModeValidation();
     testOpenGLLegacyEnums();
     return 0;
