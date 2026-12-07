@@ -224,6 +224,21 @@ jobs:
       - name: Run portable legacy Random tests
         run: ./build/ios/random-portability-tests
 
+      - name: Compile legacy math and tile position portability tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -DIOS_PORT \\
+            -IMinecraft.World -ffunction-sections -fdata-sections \\
+            Minecraft.World/Vec3.cpp \\
+            Minecraft.World/Random.cpp \\
+            Minecraft.World/Mth.cpp \\
+            Minecraft.World/TilePos.cpp \\
+            ios/platform/tests/WorldCoordinatesPortabilityTests.cpp \\
+            -Wl,--gc-sections -o build/ios/world-coordinates-portability-tests
+
+      - name: Run legacy math and tile position portability tests
+        run: ./build/ios/world-coordinates-portability-tests
+
   build-unsigned-ipa:
     needs:
       - source-audit
