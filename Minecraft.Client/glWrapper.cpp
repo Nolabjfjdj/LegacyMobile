@@ -1,4 +1,10 @@
 #include "stdafx.h"
+#if defined(IOS_PORT)
+#include "../ios/renderer/LegacyMatrixAdapter.h"
+namespace {
+ios_renderer::LegacyMatrixAdapter gIOSLegacyMatrixAdapter;
+}
+#endif
 #include "..\Minecraft.World\FloatBuffer.h"
 #include "..\Minecraft.World\IntBuffer.h"
 #include "..\Minecraft.World\ByteBuffer.h"
@@ -10,62 +16,110 @@ void glViewport(int x, int y, int w, int h)
 
 void glTranslatef(float x,float y,float z)
 {
-	RenderManager.MatrixTranslate(x,y,z);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixTranslate(x,y,z);
+#else
+    RenderManager.MatrixTranslate(x,y,z);
+#endif
 }
 
 void glRotatef(float angle, float x, float y, float z)
 {
-	RenderManager.MatrixRotate(angle*(PI/180.0f),x,y,z);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixRotate(angle*(PI/180.0f),x,y,z);
+#else
+    RenderManager.MatrixRotate(angle*(PI/180.0f),x,y,z);
+#endif
 }
 
 void glPopMatrix()
 {
-	RenderManager.MatrixPop();
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixPop();
+#else
+    RenderManager.MatrixPop();
+#endif
 }
 
 void glPushMatrix()
 {
-	RenderManager.MatrixPush();
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixPush();
+#else
+    RenderManager.MatrixPush();
+#endif
 }
 
 void glScalef(float x, float y, float z)
 {
-	RenderManager.MatrixScale(x,y,z);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixScale(x,y,z);
+#else
+    RenderManager.MatrixScale(x,y,z);
+#endif
 }
 
 void glMultMatrixf(float *m)
 {
-	RenderManager.MatrixMult(m);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixMult(m);
+#else
+    RenderManager.MatrixMult(m);
+#endif
 }
 
 void glMatrixMode(int type)
 {
-	RenderManager.MatrixMode(type);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixMode(type);
+#else
+    RenderManager.MatrixMode(type);
+#endif
 }
 
 void glLoadIdentity()
 {
-	RenderManager.MatrixSetIdentity();
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixSetIdentity();
+#else
+    RenderManager.MatrixSetIdentity();
+#endif
 }
 
 void gluPerspective(float fovy, float aspect, float zNear, float zFar)
 {
-	RenderManager.MatrixPerspective(fovy,aspect,zNear,zFar);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixPerspective(fovy,aspect,zNear,zFar);
+#else
+    RenderManager.MatrixPerspective(fovy,aspect,zNear,zFar);
+#endif
 }
 
 void glOrtho(float left,float right,float bottom,float top,float zNear,float zFar)
 {
-	RenderManager.MatrixOrthogonal(left,right,bottom,top,zNear,zFar);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixOrthogonal(left,right,bottom,top,zNear,zFar);
+#else
+    RenderManager.MatrixOrthogonal(left,right,bottom,top,zNear,zFar);
+#endif
 }
 
 void glScaled(double x,double y,double z)
 {
-	RenderManager.MatrixScale((float)x,(float)y,(float)z);
+	#if defined(IOS_PORT)
+    gIOSLegacyMatrixAdapter.MatrixScale((float)x,(float)y,(float)z);
+#else
+    RenderManager.MatrixScale((float)x,(float)y,(float)z);
+#endif
 }
 
 void glGetFloat(int type, FloatBuffer *buff)
 {
-	memcpy(buff->_getDataPointer(),RenderManager.MatrixGet(type),64);
+	#if defined(IOS_PORT)
+    memcpy(buff->_getDataPointer(),gIOSLegacyMatrixAdapter.MatrixGet(type),64);
+#else
+    memcpy(buff->_getDataPointer(),RenderManager.MatrixGet(type),64);
+#endif
 }
 
 void glDeleteLists(int first,int count)
