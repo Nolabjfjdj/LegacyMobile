@@ -1,4 +1,5 @@
 #include "LegacyMatrixAdapter.h"
+#include "IOSMatrixSubmission.h"
 
 #include <stdexcept>
 
@@ -16,16 +17,19 @@ MatrixMode LegacyMatrixAdapter::decodeMode(int mode) {
 void LegacyMatrixAdapter::MatrixMode(int mode) {
     stacks_.setMode(decodeMode(mode));
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixSetIdentity() {
     stacks_.loadIdentity();
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixTranslate(float x, float y, float z) {
     stacks_.translate(x, y, z);
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixRotate(float angleRadians, float x, float y, float z) {
@@ -36,30 +40,38 @@ void LegacyMatrixAdapter::MatrixRotate(float angleRadians, float x, float y, flo
 void LegacyMatrixAdapter::MatrixScale(float x, float y, float z) {
     stacks_.scale(x, y, z);
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixPerspective(float fovyDegrees, float aspect, float zNear, float zFar) {
     stacks_.perspective(fovyDegrees, aspect, zNear, zFar);
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixOrthogonal(float left, float right, float bottom, float top,
                                            float zNear, float zFar) {
     stacks_.orthographic(left, right, bottom, top, zNear, zFar);
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixPop() {
-    if (stacks_.pop()) matrixDirty_ = true;
+    if (stacks_.pop()) {
+        matrixDirty_ = true;
+        submitMatrices();
+    }
 }
 
 void LegacyMatrixAdapter::MatrixPush() {
     stacks_.push();
+    submitMatrices();
 }
 
 void LegacyMatrixAdapter::MatrixMult(float* matrix16) {
     stacks_.multiply(matrix16);
     matrixDirty_ = true;
+    submitMatrices();
 }
 
 const float* LegacyMatrixAdapter::MatrixGet(int mode) const {
@@ -72,5 +84,11 @@ void LegacyMatrixAdapter::Set_matrixDirty() {
 
 bool LegacyMatrixAdapter::matrixDirty() const { return matrixDirty_; }
 const MatrixStacks& LegacyMatrixAdapter::stacks() const { return stacks_; }
+
+void LegacyMatrixAdapter::submitMatrices() const {
+    LegacyMobileSubmitMatrices(
+        stacks_.get(MatrixMode::ModelView).data(),
+        stacks_.get(MatrixMode::Projection).data());
+}
 
 }
