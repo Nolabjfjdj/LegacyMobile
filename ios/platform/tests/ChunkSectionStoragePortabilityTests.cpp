@@ -79,6 +79,41 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    byteArray blockInput(65536);
+    byteArray blockOutput(65536);
+    for (unsigned int i = 0; i < blockInput.length; ++i) {
+        blockInput[i] = static_cast<byte>((i * 37 + 11) & 0xff);
+    }
+    ChunkSectionStorage::setSectionData(&lowerBlocks, &upperBlocks, blockInput, 32768);
+    ChunkSectionStorage::getSectionData(&lowerBlocks, &upperBlocks, blockOutput, 32768);
+    for (unsigned int i = 0; i < blockInput.length; ++i) {
+        if (blockInput[i] != blockOutput[i]) {
+            return EXIT_FAILURE;
+        }
+    }
+
+    byteArray dataInput(32768);
+    byteArray dataOutput(32768);
+    byteArray lightOutput(32768);
+    for (unsigned int i = 0; i < dataInput.length; ++i) {
+        dataInput[i] = static_cast<byte>((i * 19 + 7) & 0xff);
+    }
+    ChunkSectionStorage::setSectionData(&lowerData, &upperData, dataInput, 16384);
+    ChunkSectionStorage::getSectionData(&lowerData, &upperData, dataOutput, 16384);
+    ChunkSectionStorage::setSectionData(&lowerSky, &upperSky, dataInput, 16384);
+    ChunkSectionStorage::getSectionData(&lowerSky, &upperSky, lightOutput, 16384);
+    for (unsigned int i = 0; i < dataInput.length; ++i) {
+        if (dataInput[i] != dataOutput[i] || dataInput[i] != lightOutput[i]) {
+            return EXIT_FAILURE;
+        }
+    }
+
+    delete[] blockInput.data;
+    delete[] blockOutput.data;
+    delete[] dataInput.data;
+    delete[] dataOutput.data;
+    delete[] lightOutput.data;
+
     CompressedTileStorage::tick();
     CompressedTileStorage::tick();
     CompressedTileStorage::tick();
