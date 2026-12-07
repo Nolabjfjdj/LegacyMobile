@@ -90,9 +90,9 @@ bool DataInputStream::readBoolean()
 //This method is suitable for reading the byte written by the writeByte method of interface DataOutput.
 //Returns:
 //the 8-bit value read.
-byte DataInputStream::readByte()
+::byte DataInputStream::readByte()
 {
-	return (byte) stream->read();
+	return (::byte) stream->read();
 }
 
 unsigned char DataInputStream::readUnsignedByte()
