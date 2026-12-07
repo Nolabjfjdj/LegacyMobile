@@ -3,6 +3,7 @@
 #include "CompressedTileStorage.h"
 
 #include <cstdlib>
+#include <cstdio>
 
 int main() {
     CompressedTileStorage::staticCtor();
@@ -27,22 +28,28 @@ int main() {
     );
 
     if (minimumHeight != 0) {
-        return EXIT_FAILURE;
+        std::fprintf(stderr, "minimumHeight: %d\\n", minimumHeight);
+        return 10;
     }
     if (heightmap[(2 << 4) | 1] != 41) {
-        return EXIT_FAILURE;
+        std::fprintf(stderr, "height x1: %u\\n", heightmap[(2 << 4) | 1]);
+        return 11;
     }
     if (heightmap[(2 << 4) | 2] != 128) {
-        return EXIT_FAILURE;
+        std::fprintf(stderr, "height x2: %u\\n", heightmap[(2 << 4) | 2]);
+        return 12;
     }
     if (heightmap[(2 << 4) | 3] != 129) {
-        return EXIT_FAILURE;
+        std::fprintf(stderr, "height x3: %u\\n", heightmap[(2 << 4) | 3]);
+        return 13;
     }
     if (heightmap[(2 << 4) | 4] != 201) {
-        return EXIT_FAILURE;
+        std::fprintf(stderr, "height x4: %u\\n", heightmap[(2 << 4) | 4]);
+        return 14;
     }
     if (heightmap[0] != 0) {
-        return EXIT_FAILURE;
+        std::fprintf(stderr, "empty height: %u\\n", heightmap[0]);
+        return 15;
     }
 
     const int invalidHeight = ChunkHeightmap::recalculate(
