@@ -1108,13 +1108,13 @@ int LevelChunk::getBrightness(LightLayer::variety layer, int x, int y, int z)
 {
     if (layer == LightLayer::Sky)
 	{
-		SparseLightStorage *skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperSkyLight : lowerSkyLight;
+		SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 		if(!skyLight) return 0;
 		return skyLight->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
 	}
     else if (layer == LightLayer::Block)
 	{
-		SparseLightStorage *blockLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlockLight : lowerBlockLight;
+		SparseLightStorage *blockLight = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 		if(!blockLight) return 0;
 		return blockLight->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
 	}
@@ -1125,8 +1125,8 @@ int LevelChunk::getBrightness(LightLayer::variety layer, int x, int y, int z)
 void LevelChunk::getNeighbourBrightnesses(int *brightnesses, LightLayer::variety layer, int x, int y, int z)
 {
 	SparseLightStorage *light;
-	if( layer == LightLayer::Sky ) light = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperSkyLight : lowerSkyLight;
-	else light = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlockLight : lowerBlockLight;
+	if( layer == LightLayer::Sky ) light = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+	else light = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 
 	if(light)
 	{
@@ -1137,13 +1137,13 @@ void LevelChunk::getNeighbourBrightnesses(int *brightnesses, LightLayer::variety
 	}
 
 	
-	if( layer == LightLayer::Sky ) light = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperSkyLight : lowerSkyLight;
-	else light = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlockLight : lowerBlockLight;
+	if( layer == LightLayer::Sky ) light = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+	else light = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y - 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 	if(light) brightnesses[2] = light->get(x, (y - 1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
 
 	
-	if( layer == LightLayer::Sky ) light = (y+1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperSkyLight : lowerSkyLight;
-	else light = (y+1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlockLight : lowerBlockLight;
+	if( layer == LightLayer::Sky ) light = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y + 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+	else light = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y + 1, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 	if(light) brightnesses[3] = light->get(x, (y + 1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
 }
 
@@ -1154,24 +1154,24 @@ void LevelChunk::setBrightness(LightLayer::variety layer, int x, int y, int z, i
 	{
 		if(!level->dimension->hasCeiling)
 		{
-			SparseLightStorage *skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperSkyLight : lowerSkyLight;
+			SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 			skyLight->set(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z, brightness);
 		}
 	}
     else if (layer == LightLayer::Block)
 	{
-		SparseLightStorage *blockLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlockLight : lowerBlockLight;
+		SparseLightStorage *blockLight = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 		blockLight->set(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z, brightness);
 	}
 }
 
 int LevelChunk::getRawBrightness(int x, int y, int z, int skyDampen)
 {
-	SparseLightStorage *skyLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperSkyLight : lowerSkyLight;
+	SparseLightStorage *skyLight = ChunkSectionStorage::section(lowerSkyLight, upperSkyLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 	int light = level->dimension->hasCeiling ? 0 : skyLight->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
     if (light > 0) LevelChunk::touchedSky = true;
     light -= skyDampen;
-	SparseLightStorage *blockLight = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlockLight : lowerBlockLight;
+	SparseLightStorage *blockLight = ChunkSectionStorage::section(lowerBlockLight, upperBlockLight, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
 	int block = blockLight->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
     if (block > light) light = block;
 
