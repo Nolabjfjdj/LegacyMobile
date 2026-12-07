@@ -233,6 +233,7 @@ jobs:
             Minecraft.World/Random.cpp \
             Minecraft.World/Mth.cpp \
             Minecraft.World/TilePos.cpp \
+            Minecraft.World/ChunkPos.cpp \\
             ios/platform/tests/WorldCoordinatesPortabilityTests.cpp \
             -Wl,--gc-sections -o build/ios/world-coordinates-portability-tests
 
