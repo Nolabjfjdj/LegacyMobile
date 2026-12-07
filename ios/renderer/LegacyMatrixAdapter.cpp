@@ -10,9 +10,10 @@ namespace ios_renderer {
 
 MatrixMode LegacyMatrixAdapter::decodeMode(int mode) {
     switch (mode) {
-        case 0: return MatrixMode::ModelView;
-        case 1: return MatrixMode::Projection;
-        case 2: return MatrixMode::Texture;
+        case 0: case 0x1700: return MatrixMode::ModelView;
+        case 1: case 0x1701: case 0x0BA7: return MatrixMode::Projection;
+        case 2: case 0x1702: case 0x0BA8: return MatrixMode::Texture;
+        case 0x0BA6: return MatrixMode::ModelView;
         default: throw std::invalid_argument("Unsupported legacy matrix mode");
     }
 }
