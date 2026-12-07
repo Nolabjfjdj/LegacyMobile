@@ -82,14 +82,19 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             return false
         }
 
-        let length = prepared.length
+        let length = prepared.count
         guard length > 0,
               length % Self.legacyVertexStride == 0,
-              let buffer = device.makeBuffer(
-                bytes: prepared.bytes,
-                length: length,
-                options: .storageModeShared
-              ) else {
+              let buffer = prepared.withUnsafeBytes({ rawBuffer -> MTLBuffer? in
+                  guard let baseAddress = rawBuffer.baseAddress else {
+                      return nil
+                  }
+                  return device.makeBuffer(
+                      bytes: baseAddress,
+                      length: length,
+                      options: .storageModeShared
+                  )
+              }) else {
             return false
         }
 
