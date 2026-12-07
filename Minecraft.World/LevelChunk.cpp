@@ -10,6 +10,7 @@
 #include "DataLayer.h"
 #include "SparseLightStorage.h"
 #include "ChunkHeightmap.h"
+#include "ChunkSectionStorage.h"
 #include "BlockReplacements.h"
 #include "LevelChunk.h"
 #include "..\Minecraft.Client\MinecraftServer.h"
@@ -907,8 +908,12 @@ int LevelChunk::getTileLightBlock(int x, int y, int z)
 
 int LevelChunk::getTile(int x, int y, int z)
 {
-	CompressedTileStorage *blocks = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlocks : lowerBlocks;
-	return blocks->get(x,y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z);
+	CompressedTileStorage *blocks = ChunkSectionStorage::blocks(
+		lowerBlocks, upperBlocks, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	return blocks->get(
+		x, ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z
+	);
 }
 
 bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
@@ -925,10 +930,15 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 
     int oldHeight = heightmap[slot] & 0xff;
 	
-	CompressedTileStorage *blocks = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperBlocks : lowerBlocks;
-	SparseDataStorage *data = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperData : lowerData;
-	int old = blocks->get(x,y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z);
-	int oldData = data->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
+	CompressedTileStorage *blocks = ChunkSectionStorage::blocks(
+		lowerBlocks, upperBlocks, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	SparseDataStorage *data = ChunkSectionStorage::data(
+		lowerData, upperData, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	int sectionY = ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
+	int old = blocks->get(x, sectionY, z);
+	int oldData = data->get(x, sectionY, z);
     if (old == _tile && oldData == _data) return false;
     int xOffs = this->x * 16 + x;
     int zOffs = this->z * 16 + z;
@@ -937,7 +947,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 		Tile::tiles[old]->onRemoving(level, xOffs, y, zOffs, oldData);
 	}
 	PIXBeginNamedEvent(0,"Chunk setting tile");
-	blocks->set(x,y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z,tile);
+	blocks->set(x, sectionY, z, tile);
 	PIXEndNamedEvent();
     if (old != 0)
 	{
@@ -951,7 +961,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 		}
     }
 	PIXBeginNamedEvent(0,"Chunk setting data");
-	data->set(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z, _data);
+	data->set(x, sectionY, z, _data);
 	PIXEndNamedEvent();
 
 	// 4J added - flag if something emissive is being added. This is used during level creation to determine what chunks need extra lighting processing
@@ -1056,15 +1066,22 @@ bool LevelChunk::setTile(int x, int y, int z, int _tile)
 
 int LevelChunk::getData(int x, int y, int z)
 {
-	SparseDataStorage *data = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperData : lowerData;
-	return data->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
+	SparseDataStorage *data = ChunkSectionStorage::data(
+		lowerData, upperData, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	return data->get(
+		x, ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z
+	);
 }
 
 bool LevelChunk::setData(int x, int y, int z, int val, int mask, bool *maskedBitsChanged)
 {
-	SparseDataStorage *data = y >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT ? upperData : lowerData;
+	SparseDataStorage *data = ChunkSectionStorage::data(
+		lowerData, upperData, y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
+	int sectionY = ChunkSectionStorage::localY(y, Level::COMPRESSED_CHUNK_SECTION_HEIGHT);
     this->setUnsaved(true);
-	int old = data->get(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z);
+	int old = data->get(x, sectionY, z);
 
 	*maskedBitsChanged = ( ( old & mask ) != ( val & mask ) );
 
@@ -1073,7 +1090,7 @@ bool LevelChunk::setData(int x, int y, int z, int val, int mask, bool *maskedBit
         return false;
     }
 
-    data->set(x, y % Level::COMPRESSED_CHUNK_SECTION_HEIGHT, z, val);
+    data->set(x, sectionY, z, val);
 	int _tile = getTile(x, y, z);
 	if (_tile > 0 && dynamic_cast<EntityTile *>( Tile::tiles[_tile] ) != NULL)
 	{
