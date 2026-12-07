@@ -551,13 +551,21 @@ void LevelChunk::recalcHeightmap()
 #endif
 
     int min = Level::maxBuildHeight - 1;
+#ifndef __PSVITA__
+    min = ChunkHeightmap::recalculate(
+        lowerBlocks,
+        upperBlocks,
+        Tile::lightBlock,
+        Level::maxBuildHeight,
+        heightmap.data
+    );
+#endif
     for (int x = 0; x < 16; x++)
         for (int z = 0; z < 16; z++)
 		{
+#ifdef __PSVITA__
             int y = Level::maxBuildHeight - 1;
 //            int p = x << level->depthBitsPlusFour | z << level->depthBits;			// 4J - removed
-			
-#ifdef __PSVITA__
 			int Index = ( x << 11 ) + ( z << 7 );
 			int offset = Level::COMPRESSED_CHUNK_SECTION_TILES;
             y = 127;
@@ -578,16 +586,9 @@ void LevelChunk::recalcHeightmap()
 			{
 				y += 128;
 			}
-#else
-			CompressedTileStorage *blocks = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-            while (y > 0 && Tile::lightBlock[blocks->get(x,(y-1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z) & 0xff] == 0)			// 4J - was blocks->get() was blocks[p + y - 1]
-			{
-                y--;
-				blocks = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-			}
-#endif
             heightmap[z << 4 | x] = (byte) y;
             if (y < min) min = y;
+#endif
 
             if (!level->dimension->hasCeiling)
 			{
@@ -623,7 +624,7 @@ void LevelChunk::recalcHeightmap()
 					} while (yy > 0 && br > 0);
 				}
 #else
-				br = ChunkLighting::recalculateSkyLightColumn(
+				ChunkLighting::recalculateSkyLightColumn(
 					lowerBlocks,
 					upperBlocks,
 					lowerSkyLight,
