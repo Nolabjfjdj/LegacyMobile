@@ -31,6 +31,22 @@ inline SparseDataStorage *data(
     return y >= sectionHeight ? upper : lower;
 }
 
+template <typename Storage, typename Array>
+inline void setSectionData(Storage *lower, Storage *upper, Array data, unsigned int sectionSize) {
+    lower->setData(data, 0);
+    if (data.length > sectionSize) {
+        upper->setData(data, sectionSize);
+    }
+}
+
+template <typename Storage, typename Array>
+inline void getSectionData(Storage *lower, Storage *upper, Array data, unsigned int sectionSize) {
+    lower->getData(data, 0);
+    if (data.length > sectionSize) {
+        upper->getData(data, sectionSize);
+    }
+}
+
 inline int localY(int y, int sectionHeight) {
     return y % sectionHeight;
 }
