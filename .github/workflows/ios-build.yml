@@ -104,6 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            ios/renderer/MetalClipSpace.cpp \\
             ios/renderer/MatrixStacks.cpp \
             ios/renderer/LegacyMatrixAdapter.cpp \
             ios/renderer/tests/LegacyMatrixAdapterTests.cpp \
