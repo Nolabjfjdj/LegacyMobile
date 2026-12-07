@@ -12,7 +12,7 @@ This document records source paths verified in the repository. It is a dependenc
 4. Add the Xcode project/scheme and make the workflow fail if it cannot find/build the intended target. Package an unsigned IPA only after a successful archive.
 5. Only after that executable milestone, integrate the saved touch controls and GameController/DualSense adapter.
 
-The current CI success for source inventory and input unit tests is not an iOS build. In the last checked run, the Xcode project lookup found zero projects, so archive and IPA steps were skipped. Keep that distinction explicit in all future build reports.
+The current workflow generates an Xcode project from `ios/project.yml` with XcodeGen, then archives and packages an unsigned IPA. A successful archive proves only that the current app target builds. It does not prove that the Minecraft runtime is compiled or launched: `ios/project.yml` currently includes only `Vec3.cpp`, `Random.cpp`, `AABB.cpp`, and `CompressedTileStorage.cpp` from the legacy game sources, while the app draws a separate Swift/Metal cube test scene.
 
 ## Verified game entry and runtime
 
@@ -20,11 +20,13 @@ The current CI success for source inventory and input unit tests is not an iOS b
 - The constructor initializes substantial application state, including timer, level, renderer, player, GUI, textures, sound, and synchronization objects. It also calls `InitializeCriticalSection`, so the current implementation assumes a Windows-style synchronization API in at least this path.
 - `Minecraft.Client/Windows64/Windows64_App.cpp` defines `CConsoleMinecraftApp app` and a desktop-specific `TemporaryCreateGameStart()`. That function sets game options, resets console storage, fakes a local player join, and launches `CGameNetworkManager::RunNetworkGameThreadProc` through `C4JThread`. It is a diagnostic reference, not a safe iOS entry point.
 - The game start path therefore cannot be copied into an iOS app unchanged: it depends on console profile/storage/app services and a network-game thread.
+- `Minecraft.Client/TitleScreen.cpp` currently has its main `TitleScreen::render(...)` body inside `#if 0`, so enabling `Minecraft::init()` alone would not produce the normal rendered title screen. The rendering/UI path needs additional work beyond constructing `TitleScreen`.
 
 ## Rendering boundary
 
 - `Minecraft.Client/glWrapper.cpp` maps legacy OpenGL-style calls such as `glTranslatef`, `glMatrixMode`, `glClear`, and display-list calls onto the global `RenderManager`.
 - The Windows implementation contract is in `Minecraft.Client/Windows64/4JLibs/inc/4J_Render.h`. Its API directly exposes Direct3D 11 types, including `ID3D11Device`, `IDXGISwapChain`, `ID3D11Buffer`, and `D3D11_RECT`.
+- The source-level renderer audit found 92 declared `C4JRender` methods and no visible `C4JRender::...` method definitions in the scanned C++ source files. The repository contains prebuilt platform renderer libraries, but no source implementation that can be reused as an iOS backend. This means a Metal backend must be implemented rather than adapted from an available renderer implementation.
 - As a result, `glWrapper.cpp` is not a renderer by itself. A Metal renderer must implement the operations consumed by the game and replace D3D-specific types at the platform boundary, or the renderer interface must first be made platform-neutral.
 - The platform-specific renderer libraries under the Windows/console folders are not an iOS-compatible implementation simply because the legacy wrapper resembles OpenGL.
 
