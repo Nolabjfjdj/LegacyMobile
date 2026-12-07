@@ -11,7 +11,7 @@ bool prepareLegacyVertexBatch(const void* source, std::size_t vertexCount,
     destination.primitive = primitive;
 
     if (vertexCount == 0) {
-        return source == nullptr || source != nullptr;
+        return true;
     }
 
     std::vector<LegacyVertex> decoded;
