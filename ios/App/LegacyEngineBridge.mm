@@ -10,6 +10,13 @@
 #include <limits>
 #include <vector>
 
+static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::TriangleList) == LegacyPrimitiveTypeTriangleList, "Primitive ABI mismatch");
+static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::TriangleStrip) == LegacyPrimitiveTypeTriangleStrip, "Primitive ABI mismatch");
+static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::TriangleFan) == LegacyPrimitiveTypeTriangleFan, "Primitive ABI mismatch");
+static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::QuadList) == LegacyPrimitiveTypeQuadList, "Primitive ABI mismatch");
+static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::LineList) == LegacyPrimitiveTypeLineList, "Primitive ABI mismatch");
+static_assert(static_cast<int>(ios_renderer::LegacyPrimitive::LineStrip) == LegacyPrimitiveTypeLineStrip, "Primitive ABI mismatch");
+
 static LegacyRenderBatchHandler gLegacyRenderBatchHandler;
 
 @implementation LegacyEngineBridge
