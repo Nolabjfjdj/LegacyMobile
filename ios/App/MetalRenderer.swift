@@ -24,6 +24,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var commandQueue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
     private var vertexBuffer: MTLBuffer?
+    private let submissionLock = NSLock()
     private var submittedBuffer: MTLBuffer?
     private var submittedPrimitive: MTLPrimitiveType = .triangle
     private var submittedVertexCount = 0
@@ -114,15 +115,19 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             return false
         }
 
+        submissionLock.lock()
         submittedBuffer = buffer
         submittedPrimitive = metalPrimitive
         submittedVertexCount = length / Self.legacyVertexStride
+        submissionLock.unlock()
         return true
     }
 
     func clearSubmittedLegacyVertices() {
+        submissionLock.lock()
         submittedBuffer = nil
         submittedVertexCount = 0
+        submissionLock.unlock()
     }
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -137,13 +142,18 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
 
         encoder.setRenderPipelineState(pipeline)
-        if let submittedBuffer, submittedVertexCount > 0 {
+        submissionLock.lock()
+        let currentBuffer = submittedBuffer
+        let currentPrimitive = submittedPrimitive
+        let currentVertexCount = submittedVertexCount
+        submissionLock.unlock()
+        if let currentBuffer, currentVertexCount > 0 {
             encoder.label = "Draw submitted legacy geometry"
-            encoder.setVertexBuffer(submittedBuffer, offset: 0, index: 0)
+            encoder.setVertexBuffer(currentBuffer, offset: 0, index: 0)
             encoder.drawPrimitives(
-                type: submittedPrimitive,
+                type: currentPrimitive,
                 vertexStart: 0,
-                vertexCount: submittedVertexCount
+                vertexCount: currentVertexCount
             )
         } else if let vertexBuffer {
             encoder.label = "Draw renderer bootstrap cube"
