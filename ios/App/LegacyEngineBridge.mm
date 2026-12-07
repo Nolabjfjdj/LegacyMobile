@@ -3,13 +3,22 @@
 #include "Random.h"
 #include "AABB.h"
 #include "../renderer/LegacyVertexBatch.h"
+#include "../renderer/IOSRenderSubmission.h"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <limits>
 #include <vector>
 
+static LegacyRenderBatchHandler gLegacyRenderBatchHandler;
+
 @implementation LegacyEngineBridge
+
++ (void)setRenderBatchHandler:(nullable LegacyRenderBatchHandler)handler {
+    @synchronized(self) {
+        gLegacyRenderBatchHandler = [handler copy];
+    }
+}
 
 + (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
                                    primitive:(LegacyPrimitiveType)primitive
@@ -139,3 +148,28 @@
 }
 
 @end
+
+extern "C" bool LegacyMobileSubmitRenderBatch(
+    const void* vertices,
+    std::size_t vertexCount,
+    int primitiveType,
+    int vertexType) {
+    if (vertices == nullptr || vertexCount == 0 || vertexType != 0 ||
+        primitiveType < LegacyPrimitiveTypeTriangleList ||
+        primitiveType > LegacyPrimitiveTypeLineStrip ||
+        vertexCount > std::numeric_limits<std::size_t>::max() / 32) {
+        return false;
+    }
+
+    LegacyRenderBatchHandler handler = nil;
+    @synchronized([LegacyEngineBridge class]) {
+        handler = [gLegacyRenderBatchHandler copy];
+    }
+    if (handler == nil) {
+        return false;
+    }
+
+    const std::size_t byteCount = vertexCount * 32;
+    NSData *legacyData = [NSData dataWithBytes:vertices length:byteCount];
+    return handler(legacyData, (LegacyPrimitiveType)primitiveType);
+}
