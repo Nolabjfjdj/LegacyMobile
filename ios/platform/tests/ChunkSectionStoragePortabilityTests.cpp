@@ -7,6 +7,14 @@ int main() {
     CompressedTileStorage::staticCtor();
     SparseDataStorage::staticCtor();
 
+    int lowerLight = 1;
+    int upperLight = 2;
+    if (ChunkSectionStorage::section(&lowerLight, &upperLight, 127, 128) != &lowerLight ||
+        ChunkSectionStorage::section(&lowerLight, &upperLight, 128, 128) != &upperLight ||
+        ChunkSectionStorage::section(&lowerLight, &upperLight, 255, 128) != &upperLight) {
+        return EXIT_FAILURE;
+    }
+
     CompressedTileStorage lowerBlocks(true);
     CompressedTileStorage upperBlocks(true);
     SparseDataStorage lowerData(true);
