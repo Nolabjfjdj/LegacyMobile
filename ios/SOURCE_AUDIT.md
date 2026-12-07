@@ -46,3 +46,11 @@ Trace the client startup path into the game loop, world creation, and rendering,
 - Triangle fans are now expanded to triangle lists in addition to quad lists, because Metal has no triangle-fan primitive. Triangle strips and both line primitive types remain native. Standalone tests cover the conversion and the normalized output type.
 - MetalRenderer.submitLegacyVertices(_:primitive:) calls LegacyEngineBridge, allocates a Metal buffer for the 48-byte decoded records, and the draw loop can render the submitted batch. Shaders.metal now consumes the packed legacy position/UV/color/normal layout. The cube remains a bootstrap fallback until a batch is submitted.
 - This does not yet connect Tesselator::end() to Metal: RenderManager.DrawVertices() still has no iOS implementation. The current shader also lacks legacy texture sampling, lighting, depth/render-state integration, and the engine's model-view/projection matrices. The iOS app is still not a playable Minecraft build.
+
+
+## Tesselator submission boundary progress
+
+- Added ios/renderer/IOSRenderSubmission.h with a C-compatible entry point for legacy render batches. The Objective-C++ implementation validates standard vertex format and primitive range, copies the source batch, and invokes a registered handler.
+- The Swift Metal renderer registers that handler during configure(_:) ; the handler routes batches into the existing decode/Metal-buffer path. The app smoke test exercises the C boundary and validates the callback arguments.
+- Minecraft.Client/Tesselator.cpp now contains an IOS_PORT-conditional path that forwards standard, non-compact, non-projected batches through the boundary. Its triangle-mode special case is sent as a triangle list.
+- The engine-side call is not yet compiled or run. The client precompiled header still has an intentional IOS_PORT error guard, and Tesselator.cpp is not included in the Xcode target. This does not yet mean the actual Minecraft runtime submits frames to Metal.
