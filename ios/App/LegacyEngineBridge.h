@@ -12,9 +12,11 @@ typedef NS_ENUM(NSInteger, LegacyPrimitiveType) {
 };
 
 typedef BOOL (^LegacyRenderBatchHandler)(NSData *legacyData, LegacyPrimitiveType primitive);
+typedef void (^LegacyMatrixHandler)(NSData *modelView, NSData *projection);
 
 @interface LegacyEngineBridge : NSObject
 + (void)setRenderBatchHandler:(nullable LegacyRenderBatchHandler)handler;
++ (void)setMatrixHandler:(nullable LegacyMatrixHandler)handler;
 + (NSString *)runCoreSmokeTest;
 + (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
                                    primitive:(LegacyPrimitiveType)primitive
