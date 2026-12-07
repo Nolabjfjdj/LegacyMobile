@@ -112,6 +112,17 @@ jobs:
       - name: Run legacy matrix adapter tests
         run: ./build/ios/legacy-matrix-adapter-tests
 
+      - name: Compile legacy vertex decoder tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            ios/renderer/LegacyVertexDecoder.cpp \
+            ios/renderer/tests/LegacyVertexDecoderTests.cpp \
+            -o build/ios/legacy-vertex-decoder-tests
+
+      - name: Run legacy vertex decoder tests
+        run: ./build/ios/legacy-vertex-decoder-tests
+
       - name: Compile Metal clip-space conversion tests
         run: |
           set -euo pipefail
