@@ -50,7 +50,8 @@ int main() {
     assert(prepareLegacyRenderSubmission(
         fan.data(), 3, 2,
         static_cast<int>(LegacyRenderVertexType::Standard), batch));
-    assert(batch.primitive == LegacyPrimitive::TriangleFan);
+    assert(batch.primitive == LegacyPrimitive::TriangleList);
+    assert(batch.vertices.size() == 3);
 
     const auto lines = makeVertices(2);
     assert(prepareLegacyRenderSubmission(
