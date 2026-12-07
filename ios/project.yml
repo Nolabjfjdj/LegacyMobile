@@ -20,6 +20,7 @@ targets:
       - path: ../Minecraft.World/AABB.cpp
       - path: ../Minecraft.World/Mth.cpp
       - path: ../Minecraft.World/TilePos.cpp
+      - path: ../Minecraft.World/ChunkPos.cpp
       - path: ../Minecraft.World/CompressedTileStorage.cpp
       - path: renderer/LegacyVertexDecoder.cpp
       - path: renderer/QuadTriangulation.cpp
