@@ -17,9 +17,9 @@ vertex VoxelVertexOut vertex_main(
     uint vertexID [[vertex_id]],
     const device LegacyVertex *vertices [[buffer(0)]]) {
     VoxelVertexOut out;
-    const LegacyVertex vertex = vertices[vertexID];
-    out.position = float4(vertex.position, 1.0);
-    out.color = float4(vertex.color);
+    const LegacyVertex currentVertex = vertices[vertexID];
+    out.position = float4(currentVertex.position, 1.0);
+    out.color = float4(currentVertex.color);
     return out;
 }
 
