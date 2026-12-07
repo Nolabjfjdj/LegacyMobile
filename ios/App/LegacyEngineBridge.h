@@ -2,4 +2,6 @@
 
 @interface LegacyEngineBridge : NSObject
 + (NSString *)runCoreSmokeTest;
++ (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
+                                    quadList:(BOOL)quadList;
 @end
