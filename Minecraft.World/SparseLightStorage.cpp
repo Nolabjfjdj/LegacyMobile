@@ -68,7 +68,7 @@ SparseLightStorage::SparseLightStorage(bool sky, bool isUpper)
 
 SparseLightStorage::~SparseLightStorage()
 {
-	unsigned char *indicesAndData = (unsigned char *)(dataAndCount & 0x0000ffffffffffff);
+	unsigned char *indicesAndData = (unsigned char *)(InterlockedLoadAcquire64(&dataAndCount) & 0x0000ffffffffffff);
 	// Determine correct means to free this data - could have been allocated either with XPhysicalAlloc or malloc
 	
 #ifdef _XBOX
@@ -87,7 +87,7 @@ SparseLightStorage::~SparseLightStorage()
 SparseLightStorage::SparseLightStorage(SparseLightStorage *copyFrom)
 {
 	// Extra details of source storage
-	__int64 sourceDataAndCount = copyFrom->dataAndCount;
+	__int64 sourceDataAndCount = InterlockedLoadAcquire64(&copyFrom->dataAndCount);
 	unsigned char *sourceIndicesAndData = (unsigned char *)(sourceDataAndCount & 0x0000ffffffffffff);
 	int sourceCount = (sourceDataAndCount >> 48 ) & 0xffff;
 
@@ -385,7 +385,7 @@ void SparseLightStorage::addNewPlane(int y)
 	do
 	{
 		// Get last packed data pointer & count
-		__int64 lastDataAndCount = dataAndCount;
+		__int64 lastDataAndCount = InterlockedLoadAcquire64(&dataAndCount);
 
 		// Unpack count & data pointer
 		int lastLinesUsed = (int)(( lastDataAndCount >> 48 ) & 0xffff);
@@ -436,7 +436,7 @@ void SparseLightStorage::addNewPlane(int y)
 
 void SparseLightStorage::getPlaneIndicesAndData(unsigned char **planeIndices, unsigned char **data)
 {
-	unsigned char *indicesAndData = (unsigned char *)(dataAndCount & 0x0000ffffffffffff);
+	unsigned char *indicesAndData = (unsigned char *)(InterlockedLoadAcquire64(&dataAndCount) & 0x0000ffffffffffff);
 
 	*planeIndices = indicesAndData;
 	*data = indicesAndData + 128;
@@ -486,7 +486,7 @@ void SparseLightStorage::updateDataAndCount(__int64 newDataAndCount)
 	bool success = false;
 	do
 	{
-		__int64 lastDataAndCount = dataAndCount;
+		__int64 lastDataAndCount = InterlockedLoadAcquire64(&dataAndCount);
 		unsigned char *lastDataPointer = (unsigned char *)(lastDataAndCount & 0x0000ffffffffffff);
 
 		// Attempt to update the data & count atomically. This command will Only succeed if the data stored at
@@ -514,7 +514,7 @@ int SparseLightStorage::compress()
 	unsigned char _planeIndices[128];
 	bool needsCompressed = false;
 
-	__int64 lastDataAndCount = dataAndCount;
+	__int64 lastDataAndCount = InterlockedLoadAcquire64(&dataAndCount);
 
 	unsigned char *planeIndices = (unsigned char *)(lastDataAndCount & 0x0000ffffffffffff);
 	unsigned char *data = planeIndices + 128;
@@ -611,7 +611,7 @@ int SparseLightStorage::compress()
 bool SparseLightStorage::isCompressed()
 {
 
-	int	count = ( dataAndCount >> 48 ) & 0xffff;
+	int	count = ( InterlockedLoadAcquire64(&dataAndCount) >> 48 ) & 0xffff;
 	return (count < 127);
 
 
@@ -619,9 +619,9 @@ bool SparseLightStorage::isCompressed()
 
 void SparseLightStorage::write(DataOutputStream *dos)
 {
-	int count = ( dataAndCount >> 48 ) & 0xffff;
+	int count = ( InterlockedLoadAcquire64(&dataAndCount) >> 48 ) & 0xffff;
 	dos->writeInt(count);
-	unsigned char *dataPointer = (unsigned char *)(dataAndCount & 0x0000ffffffffffff);
+	unsigned char *dataPointer = (unsigned char *)(InterlockedLoadAcquire64(&dataAndCount) & 0x0000ffffffffffff);
 	byteArray wrapper(dataPointer, count * 128 + 128);
 	dos->write(wrapper);
 }
