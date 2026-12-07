@@ -47,6 +47,21 @@ inline void getSectionData(Storage *lower, Storage *upper, Array data, unsigned 
     }
 }
 
+template <typename Storage>
+inline int highestNonEmptyY(Storage *lower, Storage *upper, int sectionHeight) {
+    int highest = -1;
+    if (upper) {
+        highest = upper->getHighestNonEmptyY() + sectionHeight;
+    }
+    if (highest < 0) {
+        highest = lower->getHighestNonEmptyY();
+    }
+    if (highest < 0) {
+        highest = 0;
+    }
+    return highest;
+}
+
 inline int localY(int y, int sectionHeight) {
     return y % sectionHeight;
 }
