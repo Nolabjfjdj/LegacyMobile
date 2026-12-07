@@ -147,6 +147,20 @@ jobs:
       - name: Run legacy vertex batch preparation tests
         run: ./build/ios/legacy-vertex-batch-tests
 
+      - name: Compile legacy render submission adapter tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            ios/renderer/LegacyVertexDecoder.cpp \
+            ios/renderer/QuadTriangulation.cpp \
+            ios/renderer/LegacyVertexBatch.cpp \
+            ios/renderer/LegacyRenderSubmission.cpp \
+            ios/renderer/tests/LegacyRenderSubmissionTests.cpp \
+            -o build/ios/legacy-render-submission-tests
+
+      - name: Run legacy render submission adapter tests
+        run: ./build/ios/legacy-render-submission-tests
+
       - name: Compile Metal clip-space conversion tests
         run: |
           set -euo pipefail
