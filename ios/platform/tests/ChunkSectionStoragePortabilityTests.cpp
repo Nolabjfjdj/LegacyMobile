@@ -76,6 +76,9 @@ int main() {
     SparseDataStorage::tick();
     SparseDataStorage::tick();
     SparseDataStorage::tick();
+    SparseLightStorage::tick();
+    SparseLightStorage::tick();
+    SparseLightStorage::tick();
 
     return EXIT_SUCCESS;
 }
