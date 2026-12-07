@@ -2371,12 +2371,11 @@ int LevelChunk::getBlocksAllocatedSize(int *count0, int *count1, int *count2, in
 
 int LevelChunk::getHighestNonEmptyY()
 {
-	int highestNonEmptyY = -1;
-	if(upperBlocks) highestNonEmptyY = upperBlocks->getHighestNonEmptyY() + Level::COMPRESSED_CHUNK_SECTION_HEIGHT;
-	if(highestNonEmptyY < 0) highestNonEmptyY = lowerBlocks->getHighestNonEmptyY();
-	if(highestNonEmptyY < 0) highestNonEmptyY = 0;
-
-	return highestNonEmptyY;
+	return ChunkSectionStorage::highestNonEmptyY(
+		lowerBlocks,
+		upperBlocks,
+		Level::COMPRESSED_CHUNK_SECTION_HEIGHT
+	);
 }
 
 byteArray LevelChunk::getReorderedBlocksAndData(int x0, int y0, int z0, int xs, int &ys, int zs)
