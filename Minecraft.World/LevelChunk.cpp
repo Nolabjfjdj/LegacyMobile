@@ -9,6 +9,7 @@
 #include "net.minecraft.world.entity.monster.h"
 #include "DataLayer.h"
 #include "SparseLightStorage.h"
+#include "ChunkHeightmap.h"
 #include "BlockReplacements.h"
 #include "LevelChunk.h"
 #include "..\Minecraft.Client\MinecraftServer.h"
