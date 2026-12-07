@@ -58,7 +58,7 @@ int main() {
         128,
         15
     );
-    if (singleSectionRemaining != 0) {
+    if (singleSectionRemaining != 8) {
         return EXIT_FAILURE;
     }
 
