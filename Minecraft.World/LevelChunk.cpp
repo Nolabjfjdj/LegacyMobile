@@ -486,29 +486,25 @@ void LevelChunk::recalcHeightmapOnly()
 	// AP - lets fetch ALL the chunk data at the same time for a good speed up
 	byteArray blockData = byteArray(Level::CHUNK_TILE_COUNT);
 	getBlockData(blockData);
-#endif
 
 	int min = Level::maxBuildHeight - 1;
 	for (int x = 0; x < 16; x++)
 		for (int z = 0; z < 16; z++)
 		{
-			rainHeights[x + (z << 4)] = 255; // 4J - changed from int to unsigned char & this special value changed from -999 to 255
+			rainHeights[x + (z << 4)] = 255;
 
-			int y = Level::maxBuildHeight - 1;
-			//            int p = x << level->depthBitsPlusFour | z << level->depthBits;		// 4J - removed
-#ifdef __PSVITA__
+			int y = 127;
 			int Index = ( x << 11 ) + ( z << 7 );
 			int offset = Level::COMPRESSED_CHUNK_SECTION_TILES;
-            y = 127;
-			while (y > 0 && Tile::lightBlock[blockData[Index + offset + (y - 1)]] == 0)		// 4J - was blocks->get() was blocks[p + y - 1]
+			while (y > 0 && Tile::lightBlock[blockData[Index + offset + (y - 1)]] == 0)
 			{
 				y--;
 			}
-			if( y == 0 )
+			if (y == 0)
 			{
 				offset = 0;
 				y = 127;
-				while (y > 0 && Tile::lightBlock[blockData[Index + offset + (y - 1)]] == 0)		// 4J - was blocks->get() was blocks[p + y - 1]
+				while (y > 0 && Tile::lightBlock[blockData[Index + offset + (y - 1)]] == 0)
 				{
 					y--;
 				}
@@ -517,23 +513,29 @@ void LevelChunk::recalcHeightmapOnly()
 			{
 				y += 128;
 			}
-#else
-			CompressedTileStorage *blocks = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-			while (y > 0 && Tile::lightBlock[blocks->get(x,(y - 1) % Level::COMPRESSED_CHUNK_SECTION_HEIGHT,z) & 0xff] == 0)		// 4J - was blocks->get() was blocks[p + y - 1]
-			{
-				y--;
-				blocks = (y-1) >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-			}
-#endif
+
 			heightmap[z << 4 | x] = (byte) y;
 			if (y < min) min = y;
 		}
 
-		this->minHeight = min;
-		this->setUnsaved(true);
-
-#ifdef __PSVITA__
+	this->minHeight = min;
+	this->setUnsaved(true);
 	delete blockData.data;
+#else
+	for (int x = 0; x < 16; x++)
+		for (int z = 0; z < 16; z++)
+		{
+			rainHeights[x + (z << 4)] = 255;
+		}
+
+	this->minHeight = ChunkHeightmap::recalculate(
+		lowerBlocks,
+		upperBlocks,
+		Tile::lightBlock,
+		Level::maxBuildHeight,
+		heightmap.data
+	);
+	this->setUnsaved(true);
 #endif
 }
 
