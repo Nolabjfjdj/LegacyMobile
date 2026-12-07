@@ -17,7 +17,8 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    if (std::fabs(box->clipXCollide(overlap, 1.0) - 1.0) > 1e-9) {
+    AABB* moving = AABB::newTemp(-2.0, 0.0, 0.0, -1.0, 1.0, 1.0);
+    if (std::fabs(box->clipXCollide(moving, 3.0) - 1.0) > 1e-9) {
         return EXIT_FAILURE;
     }
 
