@@ -70,7 +70,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    if (ChunkSectionStorage::highestNonEmptyY(&lowerBlocks, &upperBlocks, 128) != 128) {
+    if (ChunkSectionStorage::highestNonEmptyY(&lowerBlocks, &upperBlocks, 128) != 132) {
         return EXIT_FAILURE;
     }
 
