@@ -56,5 +56,27 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    const int unsupportedHeight = ChunkHeightmap::recalculate(
+        &lower,
+        &upper,
+        lightBlock,
+        257,
+        heightmap
+    );
+    if (unsupportedHeight != -1) {
+        return EXIT_FAILURE;
+    }
+
+    const int singleSectionHeight = ChunkHeightmap::recalculate(
+        &lower,
+        nullptr,
+        lightBlock,
+        128,
+        heightmap
+    );
+    if (singleSectionHeight != 0 || heightmap[(2 << 4) | 1] != 41) {
+        return EXIT_FAILURE;
+    }
+
     return EXIT_SUCCESS;
 }
