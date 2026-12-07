@@ -21,6 +21,7 @@ targets:
       - path: ../Minecraft.World/CompressedTileStorage.cpp
       - path: renderer/LegacyVertexDecoder.cpp
       - path: renderer/QuadTriangulation.cpp
+      - path: renderer/LegacyVertexBatch.cpp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: site.legacy-mobile.app
