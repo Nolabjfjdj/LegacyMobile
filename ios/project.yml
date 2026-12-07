@@ -18,6 +18,8 @@ targets:
       - path: ../Minecraft.World/Vec3.cpp
       - path: ../Minecraft.World/Random.cpp
       - path: ../Minecraft.World/AABB.cpp
+      - path: ../Minecraft.World/Mth.cpp
+      - path: ../Minecraft.World/TilePos.cpp
       - path: ../Minecraft.World/CompressedTileStorage.cpp
       - path: renderer/LegacyVertexDecoder.cpp
       - path: renderer/QuadTriangulation.cpp
