@@ -250,6 +250,20 @@ jobs:
       - name: Run compressed tile storage portability tests
         run: ./build/ios/compressed-tile-storage-portability-tests
 
+      - name: Compile sparse block data storage for iOS
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -pedantic -DIOS_PORT \\
+            -IMinecraft.World -IMinecraft.World/x64headers -ffunction-sections -fdata-sections \\
+            -c Minecraft.World/SparseDataStorage.cpp -o build/ios/sparse-data-storage.o
+
+      - name: Compile sparse lighting storage for iOS
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -pedantic -DIOS_PORT \\
+            -IMinecraft.World -IMinecraft.World/x64headers -ffunction-sections -fdata-sections \\
+            -c Minecraft.World/SparseLightStorage.cpp -o build/ios/sparse-light-storage.o
+
       - name: Run legacy math and tile position portability tests
         run: ./build/ios/world-coordinates-portability-tests
 
