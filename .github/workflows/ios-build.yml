@@ -134,6 +134,19 @@ jobs:
       - name: Run legacy quad triangulation tests
         run: ./build/ios/quad-triangulation-tests
 
+      - name: Compile legacy vertex batch preparation tests
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            ios/renderer/LegacyVertexDecoder.cpp \
+            ios/renderer/QuadTriangulation.cpp \
+            ios/renderer/LegacyVertexBatch.cpp \
+            ios/renderer/tests/LegacyVertexBatchTests.cpp \
+            -o build/ios/legacy-vertex-batch-tests
+
+      - name: Run legacy vertex batch preparation tests
+        run: ./build/ios/legacy-vertex-batch-tests
+
       - name: Compile Metal clip-space conversion tests
         run: |
           set -euo pipefail
