@@ -1,5 +1,7 @@
 #import <Foundation/Foundation.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 typedef NS_ENUM(NSInteger, LegacyPrimitiveType) {
     LegacyPrimitiveTypeTriangleList = 0,
     LegacyPrimitiveTypeTriangleStrip = 1,
@@ -16,5 +18,7 @@ typedef BOOL (^LegacyRenderBatchHandler)(NSData *legacyData, LegacyPrimitiveType
 + (NSString *)runCoreSmokeTest;
 + (nullable NSData *)prepareLegacyVertexData:(NSData *)legacyData
                                    primitive:(LegacyPrimitiveType)primitive
-                            preparedPrimitive:(LegacyPrimitiveType *)preparedPrimitive;
+                            preparedPrimitive:(LegacyPrimitiveType * _Nullable)preparedPrimitive;
 @end
+
+NS_ASSUME_NONNULL_END
