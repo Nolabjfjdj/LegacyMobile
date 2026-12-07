@@ -4,6 +4,9 @@
 #include "..\Minecraft.World\FloatBuffer.h"
 #include "..\Minecraft.World\IntBuffer.h"
 #include "..\Minecraft.World\ByteBuffer.h"
+#if defined(IOS_PORT)
+#include "../ios/renderer/IOSRenderSubmission.h"
+#endif
 
 bool Tesselator::TRIANGLE_MODE = false;
 bool Tesselator::USE_VBO = false;
@@ -126,6 +129,15 @@ void Tesselator::end()
 		}
 #endif
 		}
+#if defined(IOS_PORT)
+        if (!useCompactFormat360 && !useProjectedTexturePixelShader) {
+            LegacyMobileSubmitRenderBatch(
+                _array->data,
+                static_cast<std::size_t>(vertices),
+                static_cast<int>(mode),
+                0);
+        }
+#else
         if (mode == GL_QUADS && TRIANGLE_MODE)
 		{
             // glDrawArrays(GL_TRIANGLES, 0, vertices); // 4J - changed for xbox
@@ -195,6 +207,7 @@ void Tesselator::end()
 			}
 #endif
         }
+#endif
         glDisableClientState(GL_VERTEX_ARRAY);
         if (hasTexture) glDisableClientState(GL_TEXTURE_COORD_ARRAY);
         if (hasColor) glDisableClientState(GL_COLOR_ARRAY);
