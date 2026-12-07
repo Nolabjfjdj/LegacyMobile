@@ -10,6 +10,7 @@
 #include "DataLayer.h"
 #include "SparseLightStorage.h"
 #include "ChunkHeightmap.h"
+#include "ChunkLighting.h"
 #include "ChunkSectionStorage.h"
 #include "BlockReplacements.h"
 #include "LevelChunk.h"
@@ -622,19 +623,17 @@ void LevelChunk::recalcHeightmap()
 					} while (yy > 0 && br > 0);
 				}
 #else
-				CompressedTileStorage *blocks = yy >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-				SparseLightStorage *skyLight = yy >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
-                do
-				{
-                    br -= Tile::lightBlock[blocks->get(x,(yy % Level::COMPRESSED_CHUNK_SECTION_HEIGHT),z) & 0xff];					// 4J - blocks->get() was blocks[p + yy]
-                    if (br > 0)
-					{
-                        skyLight->set(x, (yy % Level::COMPRESSED_CHUNK_SECTION_HEIGHT), z, br);
-                    }
-                    yy--;
-					blocks = yy >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT?upperBlocks : lowerBlocks;
-					skyLight = yy >= Level::COMPRESSED_CHUNK_SECTION_HEIGHT? upperSkyLight : lowerSkyLight;
-                } while (yy > 0 && br > 0);
+				br = ChunkLighting::recalculateSkyLightColumn(
+					lowerBlocks,
+					upperBlocks,
+					lowerSkyLight,
+					upperSkyLight,
+					Tile::lightBlock,
+					x,
+					z,
+					Level::maxBuildHeight,
+					br
+				);
 #endif
             }
         }
