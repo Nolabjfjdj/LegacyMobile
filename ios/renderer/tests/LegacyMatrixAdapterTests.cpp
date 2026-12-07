@@ -4,6 +4,8 @@
 #include <cmath>
 #include <stdexcept>
 
+extern "C" void LegacyMobileSubmitMatrices(const float*, const float*) {}
+
 using ios_renderer::LegacyMatrixAdapter;
 
 namespace {
