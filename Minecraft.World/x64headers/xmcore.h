@@ -35,7 +35,10 @@ using charArray = arrayWithLength<char>;
 #include "DataInputStream.h"
 #include "DataOutputStream.h"
 
+#ifndef LEGACY_BYTE_ORDER_DEFINED
+#define LEGACY_BYTE_ORDER_DEFINED
 enum ByteOrder { BIGENDIAN, LITTLEENDIAN, LOCALSYTEM_ENDIAN = LITTLEENDIAN };
+#endif
 
 struct System {
     static void ReverseUSHORT(unsigned short *value) {
