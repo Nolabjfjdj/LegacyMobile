@@ -36,8 +36,8 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var commandQueue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
     private var vertexBuffer: MTLBuffer?
-    private var modelViewMatrix = Self.matrixIdentity
-    private var projectionMatrix = Self.matrixIdentity
+    private var modelViewMatrix = MetalRenderer.matrixIdentity
+    private var projectionMatrix = MetalRenderer.matrixIdentity
     private let submissionLock = NSLock()
     private var submittedBatches: [SubmittedBatch] = []
 
